@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Buy Item - Trash to Treasure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    :root {
+      --green: #2e7d32;
+      --yellow: #ffd700;
+      --gray: #cccccc;
+      --light-green: #b3f0e0;
+      --light-pink: #f7d1dc;
+      --bg: #f9f9f9;
+      --purple: #035f17;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(to right, var(--light-green), var(--light-pink));
+      overflow-x: hidden;
+    }
+    .sidebar {
+      background: linear-gradient(to bottom, #40E0D0, #FF69B4);
+      color: white;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      transition: width 0.3s cubic-bezier(.4,0,.2,1);
+      box-shadow: 4px 0 24px rgba(0,0,0,0.13);
+      z-index: 1100;
+      width: 70px;
+      overflow: hidden;
+    }
+    .sidebar.expanded {
+      width: 250px;
+    }
+    .logo-container {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+    }
+    .hamburger {
+      cursor: pointer;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.3s ease;
+    }
+    .hamburger span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      background: white;
+      border-radius: 3px;
+      transition: 0.3s;
+    }
+    .sidebar.expanded .hamburger span:first-child {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    .sidebar.expanded .hamburger span:nth-child(2) {
+      opacity: 0;
+    }
+    .sidebar.expanded .hamburger span:last-child {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+    }
+    .menu-item i {
+      display: inline-block;
+      font-size: 24px;
+      margin-right: 15px;
+    }
+    .menu-text {
+      display: none;
+    }
+    .sidebar.expanded .menu-text {
+      display: inline;
+    }
+    .sidebar .menu-item,
+    .sidebar .logo-container {
+      opacity: 1 !important;
+      transition: none;
+    }
+    .main-content {
+      padding: 40px 20px 20px 32px;
+      margin-left: 90px;
+      box-sizing: border-box;
+      min-height: 100vh;
+    }
+    .profile-box {
+      position: fixed;
+      top: 0;
+      left: 70px;
+      bottom: 0;
+      width: 320px;
+      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
+      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
+      border-radius: 0 32px 32px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 24px 24px 24px;
+      z-index: 1000;
+      border-right: 2px solid #f1f1f1;
+      transform: translateX(-100%);
+      transition: transform 0.35s cubic-bezier(.4,0,.2,1), left 0.3s cubic-bezier(.4,0,.2,1);
+    }
+    .profile-box.active {
+      transform: translateX(0);
+    }
+    .profile-box .profile-avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #40E0D0 60%, #2e7d32 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(44,62,80,0.10);
+    }
+    .profile-box .profile-avatar .material-icons {
+      font-size: 64px;
+      color: #fff;
+    }
+    .profile-box h3 {
+      margin: 0;
+      font-size: 1.35em;
+      font-weight: 700;
+      color: #178a5c;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .profile-box .uid {
+      margin: 8px 0 0 0;
+      font-size: 1.05em;
+      color: #666;
+      text-align: center;
+      word-break: break-all;
+      font-weight: bold;
+      background: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      display: inline-block;
+    }
+    /* Indikator Poin */
+    .point-section {
+      margin: 28px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .point-title {
+      font-size: 1.08em;
+      color: #2e7d32;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .point-bar-outer {
+      width: 38px;
+      height: 160px;
+      background: #eee;
+      border-radius: 20px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 1.5px solid #d0d0d0;
+    }
+    .point-bar-inner {
+      width: 100%;
+      border-radius: 20px 20px 18px 18px;
+      background: linear-gradient(to top, var(--light-green), var(--light-pink));
+      transition: height 0.5s;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .point-value {
+      font-size: 1.08em;
+      color: #388e3c;
+      font-weight: 600;
+      margin-top: 2px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .notification {
+      position: fixed;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 320px;
+      max-width: 90vw;
+      padding: 18px 32px;
+      background: #2e7d32;
+      color: white;
+      border-radius: 10px;
+      box-shadow: 0 6px 32px rgba(44,62,80,0.18);
+      z-index: 3000;
+      display: none;
+      font-size: 1.15em;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.3s, top 0.3s;
+    }
+    .notification.show {
+      display: block;
+      opacity: 1;
+      animation: notifFadeIn 0.4s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes notifFadeIn {
+      from { opacity: 0; top: 0; }
+      to { opacity: 1; top: 32px; }
+    }
+    .item-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      width: 100%;
+      margin-left: 0;
+      justify-content: flex-start;
+    }
+    .item-card {
+      background: linear-gradient(135deg, #f9f9f9 60%, #e0f7fa 100%);
+      border-radius: 18px;
+      box-shadow: 0 4px 18px rgba(44, 62, 80, 0.10);
+      padding: 0 0 24px 0;
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      min-height: 420px;
+      position: relative;
+      transition: box-shadow 0.22s, transform 0.22s;
+      border: 1.5px solid #e0e0e0;
+      overflow: hidden;
+    }
+    .item-card:hover {
+      box-shadow: 0 8px 32px rgba(44, 62, 80, 0.16);
+      transform: translateY(-4px) scale(1.012);
+      border-color: #b3f0e0;
+    }
+    .item-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 0 0 0 0;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      margin-bottom: 18px;
+      background: #f4f4f4;
+      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+    }
+    .item-card h4 {
+      margin: 0 0 8px 0;
+      color: #178a5c;
+      font-size: 1.18em;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 0 #fff;
+    }
+    .item-card .item-info {
+      font-size: 0.99em;
+      color: #444;
+      margin-bottom: 7px;
+      text-align: center;
+      min-height: 38px;
+      width: 90%;
+    }
+    .item-card .item-price {
+      font-size: 1.13em;
+      color: #035f17;
+      font-weight: bold;
+      margin: 18px 0 0 0;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .item-card .item-points {
+      font-size: 1em;
+      color: #2e7d32;
+      margin: 4px 0 0 0;
+      text-align: center;
+    }
+    .item-card .buy-btn {
+      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 0;
+      font-size: 1.08em;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 18px auto 0 auto;
+      width: 80%;
+      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+      transition: background 0.2s, transform 0.2s;
+      display: block;
+      letter-spacing: 0.5px;
+    }
+    .item-card .buy-btn:hover {
+      background: linear-gradient(90deg, #178a5c 60%, #40E0D0 100%);
+      transform: scale(1.04);
+    }
+    .item-card .buy-btn:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+    @media (max-width: 1100px) {
+      .main-content-center, .main-content-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: 98vw;
+      }
+      .recommendation-box {
+        display: none;
+      }
+      .item-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 700px) {
+      .item-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Modal Pembayaran */
+    .payment-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .payment-modal.active {
+      display: flex;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .payment-form {
+      background: #fff;
+      padding: 36px 32px 28px 32px;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 8px 32px rgba(44, 62, 80, 0.13);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      transform: translateY(0);
+      transition: transform 0.3s ease;
+    }
+
+    .payment-form h3 {
+      margin-bottom: 18px;
+      color: #2e7d32;
+      font-size: 1.4em;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      margin-bottom: 7px;
+      color: #333;
+      font-weight: 500;
+      font-size: 1em;
+    }
+
+    .form-group input, .form-group select {
+      padding: 12px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 1em;
+      background: #fafafa;
+      transition: border 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: #2e7d32;
+      outline: none;
+    }
+
+    .payment-options {
+      display: flex;
+      gap: 18px;
+    }
+
+    .radio-custom {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: 500;
+      position: relative;
+      padding-left: 28px;
+      margin-right: 10px;
+    }
+
+    .radio-custom input[type="radio"] {
+      opacity: 0;
+      position: absolute;
+      left: 0;
+    }
+
+    .radio-mark {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      height: 18px;
+      width: 18px;
+      background: #fff;
+      border: 2px solid #2e7d32;
+      border-radius: 50%;
+      transition: border 0.2s;
+    }
+
+    .radio-custom input[type="radio"]:checked ~ .radio-mark {
+      background: #2e7d32;
+      border: 2px solid #2e7d32;
+    }
+
+    .radio-mark:after {
+      content: "";
+      display: block;
+      margin: 4px auto;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .radio-custom input[type="radio"]:checked ~ .radio-mark:after {
+      opacity: 1;
+      background: #fff;
+    }
+
+    .payment-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .payment-buttons button {
+      flex: 1;
+      padding: 12px 0;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.08em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .confirm-btn {
+      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
+      color: white;
+    }
+
+    .confirm-btn:hover {
+      background: linear-gradient(90deg, #178a5c 60%, #40E0D0 100%);
+    }
+
+    .cancel-btn {
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .cancel-btn:hover {
+      background: #e0e0e0;
+    }
+
+    @media (max-width: 500px) {
+      .payment-form {
+        max-width: 98vw;
+        padding: 14px 2vw;
+      }
+    }
+
+    /* Success Modal */
+    .success-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 2100;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .success-modal.active {
+      display: flex;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .success-box {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      transform: scale(1);
+      transition: transform 0.3s ease;
+    }
+
+    .success-box:hover {
+      transform: scale(1.02);
+    }
+
+    .success-box h2 {
+      color: #2e7d32;
+      margin-bottom: 20px;
+      font-size: 1.8em;
+    }
+
+    .success-box p {
+      color: #444;
+      font-size: 1.2em;
+      margin-bottom: 30px;
+    }
+
+    .success-actions {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .success-actions button {
+      flex: 1;
+      padding: 15px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      max-width: 150px;
+    }
+
+    .success-actions .yes-btn {
+      background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+      color: white;
+    }
+
+    .success-actions .yes-btn:hover {
+      background: linear-gradient(135deg, #1b5e20 0%, #0d3311 100%);
+      transform: translateY(-2px);
+    }
+
+    .success-actions .later-btn {
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .success-actions .later-btn:hover {
+      background: #e0e0e0;
+      transform: translateY(-2px);
+    }
+
+    .main-content-center {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 1050px;
+      margin: 0 auto;
+      align-items: flex-start;
+      padding-right: 40px;
+      box-sizing: border-box;
+      margin-left: 0;
+    }
+    .main-content-wrapper {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      width: 100%;
+      gap: 14px;
+    }
+    .recommendation-box {
+      width: 240px;
+      max-width: 260px;
+      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
+      border-radius: 18px;
+      box-shadow: 0 4px 18px rgba(44, 62, 80, 0.10);
+      padding: 28px 22px 22px 22px;
+      margin-top: 0;
+      position: sticky;
+      top: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+      min-width: 200px;
+      margin-left: 40px;
+    }
+    .recommendation-box h3 {
+      color: #178a5c;
+      font-size: 1.18em;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .recommendation-product {
+      width: 100%;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+      padding: 14px 10px 18px 10px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: box-shadow 0.18s;
+    }
+    .recommendation-product img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #f4f4f4;
+    }
+    .recommendation-product h4 {
+      margin: 0 0 6px 0;
+      color: #2e7d32;
+      font-size: 1.05em;
+      font-weight: 700;
+      text-align: center;
+    }
+    .recommendation-product .item-price {
+      color: #035f17;
+      font-weight: bold;
+      font-size: 1em;
+      margin-bottom: 6px;
+    }
+    .recommendation-product .buy-btn {
+      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 0;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      width: 90%;
+      margin-top: 8px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .recommendation-product .buy-btn:hover {
+      background: linear-gradient(90deg, #178a5c 60%, #40E0D0 100%);
+      transform: scale(1.04);
+    }
+    .main-content form#searchForm {
+      margin-left: 40px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="sidebar" id="sidebar">
+    <div class="logo-container">
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <a href="home.html" class="menu-item">
+      <i class="material-icons">home</i>
+      <span class="menu-text">Home</span>
+    </a>
+    <a href="#" class="menu-item" id="profileMenu">
+      <i class="material-icons">person</i>
+      <span class="menu-text">Profile</span>
+    </a>
+    <a href="#" class="menu-item" onclick="logout()">
+      <i class="material-icons">logout</i>
+      <span class="menu-text">Logout</span>
+    </a>
+    </nav>
+  <div class="profile-overlay" id="profileOverlay" style="display:none;"></div>
+  <div class="profile-box" id="profileBox">
+    <button id="closeProfileBtn" style="position:absolute;left:16px;top:16px;background:none;border:none;cursor:pointer;font-size:1.7em;color:#2e7d32;z-index:2;">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    <div class="profile-avatar">
+      <span class="material-icons">person</span>
+    </div>
+    <h3 id="userName">Loading...</h3>
+    <p id="userUid" class="uid"></p>
+    <div class="point-section">
+      <div class="point-title">Your Point</div>
+      <div class="point-bar-outer">
+        <div class="point-bar-inner" id="pointBar" style="height:0%"></div>
+      </div>
+      <div class="point-value" id="pointValue">0 / 100</div>
+    </div>
+  </div>
+  <div class="main-content-center">
+    <div class="main-content-wrapper">
+      <div class="main-content">
+        <form id="searchForm" style="margin-bottom:28px;display:flex;gap:8px;align-items:center;max-width:400px;">
+          <input type="text" id="searchInput" placeholder="Search item name or location..." style="flex:1;padding:10px 14px;border-radius:8px;border:1px solid #ccc;font-size:1em;">
+          <button type="submit" style="background:#2e7d32;color:white;border:none;border-radius:8px;padding:10px 20px;font-size:1em;cursor:pointer;">Search</button>
+        </form>
+        <div class="item-list" id="itemList"></div>
+      </div>
+      <aside class="recommendation-box" id="recommendationBox">
+        <h3>Recommendation For You</h3>
+        <div id="recommendationProducts"></div>
+      </aside>
+    </div>
+  </div>
+  <div id="notification" class="notification"></div>
+
+  <!-- Modal Pembayaran -->
+  <div class="payment-modal" id="paymentModal">
+    <form class="payment-form" onsubmit="event.preventDefault(); processPayment();">
+      <h3>Form Pembayaran</h3>
+      <div class="form-group">
+        <label for="fullName">Nama Lengkap</label>
+        <input type="text" id="fullName" placeholder="Masukkan nama lengkap" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Masukkan email" required>
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="Enter your phone number" required>
+      </div>
+      <div class="form-group">
+        <label for="address">Address</label>
+        <input type="text" id="address" placeholder="Enter your address" required>
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <div class="payment-options">
+          <label class="radio-custom">
+            <input type="radio" id="moneyPayment" name="paymentType" value="money" checked>
+            <span class="radio-mark"></span>
+            Money
+          </label>
+          <label class="radio-custom">
+            <input type="radio" id="pointPayment" name="paymentType" value="point">
+            <span class="radio-mark"></span>
+            Point
+          </label>
+        </div>
+      </div>
+      <div class="form-group" id="moneyPaymentDetails">
+        <label for="paymentMethod">choose methode</label>
+        <select id="paymentMethod" required>
+          <option value="">choose payment methode</option>
+          <option value="transfer">Transfer Bank</option>
+          <option value="ewallet">E-Wallet</option>
+          <option value="cod">Cash on Delivery</option>
+        </select>
+      </div>
+      <div class="form-group" id="pointPaymentDetails" style="display:none;">
+        <div style="font-size:1em;">
+          <b>Points Required:</b> <span id="requiredPoints">0</span><br>
+          <b>Your Points:</b> <span id="userPoints">0</span>
+        </div>
+      </div>
+      <div class="payment-buttons">
+        <button type="button" class="cancel-btn" onclick="closePaymentModal()">Cancel</button>
+        <button type="submit" class="confirm-btn">Buy</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Sukses Pembayaran -->
+  <div class="success-modal" id="successModal">
+    <div class="success-box">
+      <h2>Your payment successful!!</h2>
+      <p>Do you want to track where your order is? 😉</p>
+      <div class="success-actions">
+        <button class="yes-btn" id="trackYesBtn">Yes</button>
+        <button class="later-btn" id="trackLaterBtn">Later</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const sidebar = document.getElementById('sidebar');
+    const hamburger = document.getElementById('hamburger');
+    const profileMenu = document.getElementById('profileMenu');
+    const profileBox = document.getElementById('profileBox');
+    const closeProfileBtn = document.getElementById('closeProfileBtn');
+    const profileOverlay = document.getElementById('profileOverlay');
+
+    document.addEventListener('DOMContentLoaded', function() {
+      hamburger.addEventListener('click', () => {
+        sidebar.classList.toggle('expanded');
+        profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      });
+      profileMenu.addEventListener('click', (e) => {
+        e.preventDefault();
+        profileBox.classList.add('active');
+        profileOverlay.classList.add('active');
+      });
+      closeProfileBtn.addEventListener('click', () => {
+        profileBox.classList.remove('active');
+        profileOverlay.classList.remove('active');
+      });
+      document.addEventListener('mousedown', function(e) {
+        if (profileBox.classList.contains('active') && 
+            !profileBox.contains(e.target) && 
+            e.target !== profileMenu) {
+          profileBox.classList.remove('active');
+          profileOverlay.classList.remove('active');
+        }
+      });
+      profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      const observer = new MutationObserver(() => {
+        profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      });
+      observer.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    async function showUserProfile() {
+      const { data, error } = await client.auth.getUser();
+      if (data.user) {
+        const user = data.user;
+        document.getElementById("userName").innerText = user.user_metadata?.name || "User";
+        document.getElementById("userUid").innerText = `User ID: ${user.id.slice(-6)}`;
+
+        // Ambil point user dari tabel users
+        const { data: userProfile, error: userProfileError } = await client
+          .from('users')
+          .select('points')
+          .eq('id', user.id)
+          .single();
+        let point = userProfile?.points ?? 0;
+        let maxPoint = 100;
+        let percent = Math.min(100, Math.round((point / maxPoint) * 100));
+        document.getElementById('pointBar').style.height = percent + '%';
+        document.getElementById('pointValue').innerText = `${point} / ${maxPoint}`;
+      } else {
+        window.location.href = "login.html";
+      }
+    }
+
+    showUserProfile();
+
+    function showNotification(message, isError = false) {
+      const notification = document.getElementById("notification");
+      notification.textContent = message;
+      notification.style.backgroundColor = isError ? '#d32f2f' : '#2e7d32';
+      notification.classList.add('show');
+      setTimeout(() => {
+        notification.classList.remove('show');
+        notification.style.display = "none";
+      }, 3000);
+      notification.style.display = "block";
+    }
+
+    let selectedItem = null;
+    let paymentRadioInitialized = false;
+
+    async function showPaymentModal(item) {
+      selectedItem = item;
+      
+      // Ambil data user dari Supabase
+      const { data: { user }, error } = await client.auth.getUser();
+      if (user) {
+        document.getElementById('fullName').value = user.user_metadata?.name || '';
+        document.getElementById('email').value = user.email || '';
+        document.getElementById('fullName').disabled = true;
+        document.getElementById('email').disabled = true;
+
+        // Ambil point user dari tabel users
+        const { data: userProfile, error: userProfileError } = await client
+          .from('users')
+          .select('points')
+          .eq('id', user.id)
+          .single();
+        let userPoints = userProfile?.points ?? 0;
+        let requiredPoints = Math.ceil(item.price/1000);
+        
+        document.getElementById('userPoints').textContent = userPoints;
+        document.getElementById('requiredPoints').textContent = requiredPoints;
+      }
+      
+      // Reset radio dan tampilan
+      document.getElementById('moneyPayment').checked = true;
+      document.getElementById('moneyPaymentDetails').classList.add('active');
+      document.getElementById('pointPaymentDetails').classList.remove('active');
+      document.getElementById('paymentMethod').parentElement.style.display = 'block';
+      document.getElementById('paymentMethod').setAttribute('required', 'required');
+
+      document.getElementById('paymentModal').classList.add('active');
+
+      // Event listener radio hanya sekali
+      if (!paymentRadioInitialized) {
+        document.getElementById('moneyPayment').addEventListener('change', function() {
+          document.getElementById('moneyPaymentDetails').classList.add('active');
+          document.getElementById('pointPaymentDetails').classList.remove('active');
+          document.getElementById('paymentMethod').parentElement.style.display = 'block';
+          document.getElementById('paymentMethod').setAttribute('required', 'required');
+        });
+        document.getElementById('pointPayment').addEventListener('change', function() {
+          document.getElementById('moneyPaymentDetails').classList.remove('active');
+          document.getElementById('pointPaymentDetails').classList.add('active');
+          document.getElementById('paymentMethod').parentElement.style.display = 'none';
+          document.getElementById('paymentMethod').removeAttribute('required');
+        });
+        paymentRadioInitialized = true;
+      }
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.remove('active');
+      selectedItem = null;
+      // Reset dan enable input
+      document.getElementById('fullName').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('phone').value = '';
+      document.getElementById('address').value = '';
+      document.getElementById('paymentMethod').value = '';
+      document.getElementById('fullName').disabled = false;
+      document.getElementById('email').disabled = false;
+      document.getElementById('moneyPayment').checked = true;
+      document.getElementById('moneyPaymentDetails').classList.add('active');
+      document.getElementById('pointPaymentDetails').classList.remove('active');
+      document.getElementById('paymentMethod').parentElement.style.display = 'block';
+      document.getElementById('paymentMethod').setAttribute('required', 'required');
+    }
+
+    async function processPayment() {
+      const confirmBtn = document.querySelector('.confirm-btn');
+      confirmBtn.disabled = true;
+      confirmBtn.innerText = "Processing...";
+
+      const fullName = document.getElementById('fullName').value;
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const address = document.getElementById('address').value;
+      const paymentType = document.querySelector('input[name="paymentType"]:checked').value;
+      const paymentMethod = document.getElementById('paymentMethod').value;
+
+      if (!phone || !address) {
+        showNotification('Please filled the blank', true);
+        confirmBtn.disabled = false;
+        confirmBtn.innerText = "Buy";
+        return;
+      }
+
+      if (paymentType === 'money' && !paymentMethod) {
+        showNotification('Please select payment methode', true);
+        confirmBtn.disabled = false;
+        confirmBtn.innerText = "Buy";
+        return;
+      }
+
+      try {
+        // Ambil data user
+        const { data: { user }, error: userError } = await client.auth.getUser();
+        if (userError) {
+          console.error('Error getting user:', userError);
+          showNotification('Gagal mendapatkan data user', true);
+          confirmBtn.disabled = false;
+          confirmBtn.innerText = "Buy";
+          return;
+        }
+
+        if (!user) {
+          showNotification('Please login first', true);
+          confirmBtn.disabled = false;
+          confirmBtn.innerText = "Buy";
+          return;
+        }
+
+        // Siapkan nilai poin yang dibutuhkan (agar tersedia untuk tahap setelah insert)
+        let requiredPoints = 0;
+
+        // Cek point jika pembayaran dengan point
+        if (paymentType === 'point') {
+          // Ambil point user dari tabel users
+          const { data: userProfile, error: userProfileError } = await client
+            .from('users')
+            .select('points')
+            .eq('id', user.id)
+            .single();
+          let userPoints = userProfile?.points ?? 0;
+          requiredPoints = Number.isFinite(selectedItem.price)
+            ? Math.ceil(selectedItem.price/1000)
+            : Math.ceil(parseFloat(String(selectedItem.price || 0))/1000);
+          
+          if (userPoints < requiredPoints) {
+            showNotification('Your points are not enough to purchase this item!', true);
+            confirmBtn.disabled = false;
+            confirmBtn.innerText = "Buy";
+            return;
+          }
+        }
+
+        // Helper untuk validasi UUID
+        const isUuid = (val) => typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val);
+
+        // Data yang akan disimpan
+        const paymentData = {
+          user_id: user.id,
+          item_id: isUuid(selectedItem.id) ? selectedItem.id : null,
+          item_name: selectedItem.name,
+          item_price: selectedItem.price,
+          item_photo_url: selectedItem.photo_url,
+          buyer_name: fullName,
+          buyer_email: email,
+          buyer_phone: phone,
+          shipping_address: address,
+          payment_type: paymentType,
+          payment_method: paymentType === 'money' ? paymentMethod : 'point',
+          status: (paymentType === 'money' && paymentMethod !== 'cod') || paymentType === 'point' ? 'complete' : 'pending'
+        };
+
+        // Simpan ke tabel payments
+        const { data, error } = await client
+          .from('payments')
+          .insert([paymentData])
+          .select();
+
+        if (error) {
+          console.error('Error inserting payment:', error);
+          showNotification('Failed save payment data: ' + error.message, true);
+          confirmBtn.disabled = false;
+          confirmBtn.innerText = "Buy";
+          return;
+        }
+
+        // Jika pembayaran dengan point, kurangi point user via RPC Supabase
+        if (paymentType === 'point') {
+          const { data: newPoints, error: updatePointError } = await client
+            .rpc('decrement_points', { p_user_id: user.id, p_dec: parseInt(requiredPoints, 10) });
+
+          if (updatePointError) {
+            console.error('Error reducing points:', updatePointError);
+            showNotification('Error reducing points: ' + updatePointError.message, true);
+            confirmBtn.disabled = false;
+            confirmBtn.innerText = "Buy";
+            return;
+          }
+
+          // Refresh profil user dan beri notifikasi sukses
+          await showUserProfile();
+          showNotification('Your transaction success');
+        }
+
+        // Update status item menjadi sold
+        if (typeof selectedItem.id === 'string' && selectedItem.id.length === 36 && selectedItem.id.includes('-')) {
+          const { error: updateError } = await client
+            .from('items')
+            .update({ status: 'sold' })
+            .eq('id', selectedItem.id);
+
+          if (updateError) {
+            console.error('Error updating item status:', updateError);
+          }
+        } else {
+          // Data dummy, skip update status item di database
+          console.log('Skip update status item karena id bukan UUID (dummy data)');
+        }
+
+        // Update status pembayaran
+        const { error: updatePaymentError } = await client
+          .from('payments')
+          .update({ status: 'success' })
+          .eq('id', data[0].id);
+
+        if (updatePaymentError) {
+          showNotification("Gagal update status pembayaran.", true);
+          return;
+        }
+
+        // If payment is with points, reduce user points
+        if (paymentType === 'point') {
+          // Reduce user points in users table
+          const { data: currentUser, error: pointUserError } = await client
+            .from('users')
+            .select('points')
+            .eq('id', user.id)
+            .single();
+
+          if (pointUserError) {
+            showNotification("Failed to get user data.", true);
+            return;
+          }
+
+          const currentPoints = currentUser?.points || 0;
+          const requiredPoints = Math.ceil(selectedItem.price/1000);
+          const newPoints = Math.max(0, currentPoints - requiredPoints);
+
+          const { error: updatePointError } = await client
+            .from('users')
+            .update({ points: newPoints })
+            .eq('id', user.id);
+
+          if (updatePointError) {
+            showNotification("Failed to update user points.", true);
+            return;
+          }
+
+          // Update point indicator
+          await showUserProfile();
+        }
+
+        // Show success modal after payment
+        document.getElementById('successModal').classList.add('active');
+
+        // Event handler untuk tombol Yes dan Later di modal sukses
+        document.getElementById('trackYesBtn').onclick = function() {
+          window.location.href = 'statusinfo.html';
+        };
+        document.getElementById('trackLaterBtn').onclick = function() {
+          document.getElementById('successModal').classList.remove('active');
+          loadItems();
+        };
+
+      } catch (error) {
+        console.error('Unexpected error:', error);
+        showNotification('There was an error while processing the payment.', true);
+      }
+      confirmBtn.disabled = false;
+      confirmBtn.innerText = "Buy";
+    }
+
+    async function loadItems(query = "") {
+      // Data rekomendasi barang daur ulang
+      const recycledItems = [
+        {
+          id: 1,
+          name: "aesthetic home furniture",
+          category: "furniture",
+          location: "Jakarta",
+          description: "unique furniture made from used items",
+          price: 1000,
+          photo_url: "pb after.jpg",
+          status: "available"
+        },
+        {
+          id: 2,
+          name: "necklace",
+          category: "accessories",
+          location: "Bandung",
+          description: "beautiful necklace made from recycled materials",
+          price: 100000,
+          photo_url: "pbn.png",
+          status: "available"
+        },
+        {
+          id: 3,
+          name: "decorative lamp",
+          category: "furniture",
+          location: "Surabaya",
+          description: "Decorative lamp from a used glass bottle",
+          price: 50000,
+          photo_url: "sp.png",
+          status: "available"
+        },
+        {
+          id: 4,
+          name: "plant vase",
+          category: "furniture",
+          location: "Yogyakarta",
+          description: "unique plant vase made from recycled materials",
+          price: 70000,
+          photo_url: "dt.png",
+          status: "available"
+        },
+        {
+          id: 5,
+          name: "vase flower",
+          category: "Furniture",
+          location: "Semarang",
+          description: "The beautiful flower vase is made from recycled materials.",
+          price: 75000,
+          photo_url: "vas.jpg",
+          status: "available"
+        },
+        {
+          id: 6,
+          name: "wallet",
+          category: "accessories",
+          location: "Palembang",
+          description: "unique wallet made from recycled materials",
+          price: 25000,
+          photo_url: "dompet.jpg",
+          status: "available"
+        }
+      ];
+
+      const itemList = document.getElementById('itemList');
+      itemList.innerHTML = '';
+      
+      let filtered = recycledItems;
+      if(query) {
+        filtered = recycledItems.filter(item =>
+          item.name.toLowerCase().includes(query.toLowerCase()) ||
+          item.location.toLowerCase().includes(query.toLowerCase()) ||
+          item.category.toLowerCase().includes(query.toLowerCase())
+        );
+      }
+      
+      if (!filtered || filtered.length === 0) {
+        itemList.innerHTML = '<div style="width:100%;text-align:center;color:#888;font-size:1.2em;">Tidak ada item yang ditemukan.</div>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <img src="${item.photo_url}" alt="${item.name}" />
+          <h4>${item.name}</h4>
+          <div class="item-info">${item.category} | ${item.location}</div>
+          <div class="item-info">${item.description}</div>
+          <div class="item-price">Rp ${item.price.toLocaleString()}</div>
+          <div class="item-points">Required Points: ${Math.ceil(item.price/1000)}</div>
+          <button class="buy-btn" ${item.status === 'sold' ? 'disabled' : ''}>${item.status === 'sold' ? 'Sold' : 'Buy'}</button>
+        `;
+        card.querySelector('.buy-btn').onclick = function() {
+          showPaymentModal(item);
+        };
+        itemList.appendChild(card);
+      });
+      showRecommendations(filtered.length > 0 ? filtered : recycledItems);
+    }
+    loadItems();
+    document.getElementById('searchForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const q = document.getElementById('searchInput').value;
+      loadItems(q);
+    });
+
+    function showRecommendations(items) {
+      // Ambil 2 produk random dari items
+      let recs = [...items];
+      if (recs.length > 2) {
+        for (let i = recs.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [recs[i], recs[j]] = [recs[j], recs[i]];
+        }
+        recs = recs.slice(0, 2);
+      }
+      const recBox = document.getElementById('recommendationProducts');
+      recBox.innerHTML = recs.map(item => `
+        <div class="recommendation-product">
+          <img src="${item.photo_url}" alt="${item.name}" />
+          <h4>${item.name}</h4>
+          <div class="item-price">Rp ${item.price.toLocaleString()}</div>
+          <button class="buy-btn" onclick='showPaymentModal(${JSON.stringify(item)})'>Buy</button>
+        </div>
+      `).join('');
+    }
+    async function logout() {
+      const { error } = await client.auth.signOut();
+      if (!error) {
+        window.location.href = 'login.html';
+      }
+    }
+  </script>
+</body>
+</html>

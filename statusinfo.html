@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Status Info - Trash to Treasure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    :root {
+      --green: #2e7d32;
+      --yellow: #ffd700;
+      --gray: #cccccc;
+      --light-green: #b3f0e0;
+      --light-pink: #f7d1dc;
+      --bg: #f9f9f9;
+      --purple: #035f17;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(to right, var(--light-green), var(--light-pink));
+      overflow-x: hidden;
+    }
+    .sidebar {
+      background: linear-gradient(to bottom, #40E0D0, #FF69B4);
+      color: white;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      transition: width 0.3s cubic-bezier(.4,0,.2,1);
+      box-shadow: 4px 0 24px rgba(0,0,0,0.13);
+      z-index: 1100;
+      width: 70px;
+      overflow: hidden;
+    }
+    .sidebar.expanded {
+      width: 250px;
+    }
+    .logo-container {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+    }
+    .hamburger {
+      cursor: pointer;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.3s ease;
+    }
+    .hamburger span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      background: white;
+      border-radius: 3px;
+      transition: 0.3s;
+    }
+    .sidebar.expanded .hamburger span:first-child {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    .sidebar.expanded .hamburger span:nth-child(2) {
+      opacity: 0;
+    }
+    .sidebar.expanded .hamburger span:last-child {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+    }
+    .menu-item i {
+      display: inline-block;
+      font-size: 24px;
+      margin-right: 15px;
+    }
+    .menu-text {
+      display: none;
+    }
+    .sidebar.expanded .menu-text {
+      display: inline;
+    }
+    .sidebar .menu-item,
+    .sidebar .logo-container {
+      opacity: 1 !important;
+      transition: none;
+    }
+    .main-content {
+      padding: 40px 10px 20px 70px;
+      margin-left: 90px;
+      box-sizing: border-box;
+      min-height: 100vh;
+    }
+    .profile-box {
+      position: fixed;
+      top: 0;
+      left: 70px;
+      bottom: 0;
+      width: 320px;
+      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
+      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
+      border-radius: 0 32px 32px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 24px 24px 24px;
+      z-index: 1000;
+      border-right: 2px solid #f1f1f1;
+      transform: translateX(-100%);
+      transition: transform 0.35s cubic-bezier(.4,0,.2,1), left 0.3s cubic-bezier(.4,0,.2,1);
+    }
+    .profile-box.active {
+      transform: translateX(0);
+    }
+    .sidebar.expanded ~ .profile-box {
+      left: 250px;
+    }
+    .profile-box .profile-avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #40E0D0 60%, #2e7d32 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(44,62,80,0.10);
+    }
+    .profile-box .profile-avatar .material-icons {
+      font-size: 64px;
+      color: #fff;
+    }
+    .profile-box h3 {
+      margin: 0;
+      font-size: 1.35em;
+      font-weight: 700;
+      color: #178a5c;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .profile-box .uid {
+      margin: 8px 0 0 0;
+      font-size: 1.05em;
+      color: #666;
+      text-align: center;
+      word-break: break-all;
+      font-weight: bold;
+      background: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      display: inline-block;
+    }
+    /* Indikator Poin */
+    .point-section {
+      margin: 28px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .point-title {
+      font-size: 1.08em;
+      color: #2e7d32;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .point-bar-outer {
+      width: 38px;
+      height: 160px;
+      background: #eee;
+      border-radius: 20px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 1.5px solid #d0d0d0;
+    }
+    .point-bar-inner {
+      width: 100%;
+      border-radius: 20px 20px 18px 18px;
+      background: linear-gradient(to top, var(--light-green), var(--light-pink));
+      transition: height 0.5s;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .point-value {
+      font-size: 1.08em;
+      color: #388e3c;
+      font-weight: 600;
+      margin-top: 2px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .status-list {
+      max-width: 1100px;
+      margin: 10px 0 0 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      justify-content: flex-start;
+    }
+    @media (max-width: 900px) {
+      .status-list {
+        grid-template-columns: 1fr;
+        margin: 0 10px;
+      }
+      .status-card {
+        flex-direction: column;
+      }
+      .status-timeline-vertical {
+        flex-direction: row;
+        margin-left: 0;
+        margin-top: 12px;
+        min-width: 0;
+      }
+    }
+    .status-card {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      min-width: 0;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(44,62,80,0.08);
+      padding: 24px 20px;
+    }
+    .status-card-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+    .status-item-img {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #f4f4f4;
+    }
+    .status-item-name {
+      font-size: 1.15em;
+      font-weight: 700;
+      color: #178a5c;
+    }
+    .status-item-price {
+      color: #035f17;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .status-info-row {
+      margin-bottom: 8px;
+      font-size: 1.05em;
+    }
+    .status-info-row .paid { color: #2e7d32; font-weight: 700; }
+    .status-info-row .pending { color: #d32f2f; font-weight: 700; }
+    .mark-paid-btn {
+      margin-left: 16px;
+      background: #ffd700;
+      color: #035f17;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-timeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-top: 10px;
+    }
+    .timeline-step {
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: #eee;
+      color: #666;
+      font-weight: 600;
+      text-align: center;
+      min-width: 100px;
+      position: relative;
+      z-index: 1;
+      margin: 0 0 0 0;
+    }
+    .timeline-step.active {
+      background: #b3f0e0;
+      color: #2e7d32;
+    }
+    .timeline-connector {
+      height: 4px;
+      width: 32px;
+      background: #eee;
+      border-radius: 2px;
+      margin: 0 -2px;
+      z-index: 0;
+      transition: background 0.2s;
+    }
+    .timeline-connector.active {
+      background: #2e7d32;
+    }
+    .status-timeline-horizontal {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-top: 18px;
+      gap: 0;
+    }
+    .timeline-step-horizontal {
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: #eee;
+      color: #666;
+      font-weight: 600;
+      text-align: center;
+      min-width: 100px;
+      position: relative;
+      z-index: 1;
+      margin: 0 0 0 0;
+    }
+    .timeline-step-horizontal.active {
+      background: #b3f0e0;
+      color: #2e7d32;
+    }
+    .timeline-connector-horizontal {
+      height: 4px;
+      width: 32px;
+      background: #eee;
+      border-radius: 2px;
+      margin: 0 -2px;
+      z-index: 0;
+      transition: background 0.2s;
+    }
+    .timeline-connector-horizontal.active {
+      background: #2e7d32;
+    }
+    .item-info-btn {
+      margin-left: 16px;
+      background: #40E0D0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.98em;
+      transition: background 0.2s;
+    }
+    .item-info-btn:hover {
+      background: #178a5c;
+    }
+    /* Tambahkan CSS untuk timeline vertikal */
+    .status-timeline-vertical {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-left: 18px;
+      margin-top: 0;
+      min-width: 110px;
+    }
+    .timeline-step-vertical {
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: #eee;
+      color: #666;
+      font-weight: 600;
+      text-align: center;
+      min-width: 90px;
+      position: relative;
+      z-index: 1;
+      margin: 0 0 0 0;
+    }
+    .timeline-step-vertical.active {
+      background: #b3f0e0;
+      color: #2e7d32;
+    }
+    .timeline-connector-vertical {
+      width: 4px;
+      height: 18px;
+      background: #eee;
+      border-radius: 2px;
+      margin: 0 auto;
+      z-index: 0;
+      transition: background 0.2s;
+    }
+    .timeline-connector-vertical.active {
+      background: #2e7d32;
+    }
+    .status-card-content {
+      flex: 1;
+    }
+    @media (max-width: 700px) {
+      .status-card {
+        flex-direction: column;
+      }
+      .status-timeline-vertical {
+        flex-direction: row;
+        margin-right: 0;
+        margin-bottom: 12px;
+        min-width: 0;
+      }
+    }
+    .empty-message-status {
+      position: fixed;
+      left: 50%;
+      bottom: 45vh;
+      transform: translateX(-50%);
+      color: #178a5c;
+      font-size: 1.3em;
+      background: rgba(255,255,255,0.85);
+      border-radius: 18px;
+      padding: 24px 38px;
+      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
+      z-index: 10;
+      text-align: center;
+      font-weight: 600;
+    }
+    @media (max-width: 700px) {
+      .empty-message-status {
+        padding: 14px 8vw;
+        font-size: 1.1em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="sidebar" id="sidebar">
+    <div class="logo-container">
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <a href="home.html" class="menu-item">
+      <i class="material-icons">home</i>
+      <span class="menu-text">Home</span>
+    </a>
+    <a href="#" class="menu-item" id="profileMenu">
+      <i class="material-icons">person</i>
+      <span class="menu-text">Profile</span>
+    </a>
+    <a href="#" class="menu-item" onclick="logout()">
+      <i class="material-icons">logout</i>
+      <span class="menu-text">Logout</span>
+    </a>
+  </nav>
+  <div class="profile-overlay" id="profileOverlay"></div>
+  <div class="profile-box" id="profileBox">
+    <button id="closeProfileBtn" style="position:absolute;left:16px;top:16px;background:none;border:none;cursor:pointer;font-size:1.7em;color:#2e7d32;z-index:2;">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    <div class="profile-avatar">
+      <span class="material-icons">person</span>
+    </div>
+    <h3 id="userName">Loading...</h3>
+    <p id="userUid" class="uid"></p>
+    <div class="point-section">
+      <div class="point-title">Your Point</div>
+      <div class="point-bar-outer">
+        <div class="point-bar-inner" id="pointBar" style="height:0%"></div>
+      </div>
+      <div class="point-value" id="pointValue">0 / 100</div>
+    </div>
+  </div>
+  <div class="main-content">
+    <h1 style="margin-bottom:24px;">Your Purchase Status</h1>
+    <div class="status-list" id="statusList"></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const sidebar = document.getElementById('sidebar');
+    const hamburger = document.getElementById('hamburger');
+    const profileMenu = document.getElementById('profileMenu');
+    const profileBox = document.getElementById('profileBox');
+    const closeProfileBtn = document.getElementById('closeProfileBtn');
+    const profileOverlay = document.getElementById('profileOverlay');
+
+    document.addEventListener('DOMContentLoaded', function() {
+      hamburger.addEventListener('click', () => {
+        sidebar.classList.toggle('expanded');
+        profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      });
+      profileMenu.addEventListener('click', (e) => {
+        e.preventDefault();
+        profileBox.classList.add('active');
+        profileOverlay.classList.add('active');
+      });
+      closeProfileBtn.addEventListener('click', () => {
+        profileBox.classList.remove('active');
+        profileOverlay.classList.remove('active');
+      });
+      document.addEventListener('mousedown', function(e) {
+        if (profileBox.classList.contains('active') && 
+            !profileBox.contains(e.target) && 
+            e.target !== profileMenu) {
+          profileBox.classList.remove('active');
+          profileOverlay.classList.remove('active');
+        }
+      });
+      profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      const observer = new MutationObserver(() => {
+        profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      });
+      observer.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    async function showUserProfile() {
+      const { data, error } = await client.auth.getUser();
+      if (data.user) {
+        const user = data.user;
+        document.getElementById("userName").innerText = user.user_metadata?.name || "User";
+        document.getElementById("userUid").innerText = `User ID: ${user.id.slice(-6)}`;
+
+        // Ambil point user dari tabel users
+        const { data: userProfile, error: userProfileError } = await client
+          .from('users')
+          .select('points')
+          .eq('id', user.id)
+          .single();
+        let point = userProfile?.points ?? 0;
+        let maxPoint = 100;
+        let percent = Math.min(100, Math.round((point / maxPoint) * 100));
+        
+        document.getElementById('pointBar').style.height = percent + '%';
+        document.getElementById('pointValue').innerText = `${point} / ${maxPoint}`;
+      } else {
+        window.location.href = "login.html";
+      }
+    }
+
+    showUserProfile();
+
+    async function loadPurchaseStatus() {
+      const statusList = document.getElementById('statusList');
+      statusList.innerHTML = '<div style="text-align:center;padding:40px 0;color:#888;">Loading...</div>';
+
+      // Get user
+      const { data: userData, error: userError } = await client.auth.getUser();
+      if (userError || !userData.user) {
+        statusList.innerHTML = '<div style="text-align:center;padding:40px 0;color:#d32f2f;">Please login first.</div>';
+        return;
+      }
+      const userId = userData.user.id;
+
+      // Get payments
+      const { data: payments, error } = await client
+        .from('payments')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        statusList.innerHTML = '<div style="text-align:center;padding:40px 0;color:#d32f2f;">Failed to load data.</div>';
+        return;
+      }
+      if (!payments || payments.length === 0) {
+        statusList.innerHTML = `<div class='empty-message-status'>You haven't bought any items yet.</div>`;
+        return;
+      }
+
+      statusList.innerHTML = payments.map(payment => {
+        const orderStatus = payment.order_status || 'Ordered';
+        const photo = payment.item_photo_url || 'https://via.placeholder.com/120';
+        const isPaid = payment.status === 'complete';
+        const statusArr = ['Ordered', 'Processing', 'Shipped', 'Completed'];
+        const activeIdx = statusArr.indexOf(orderStatus);
+        const priceDisplay = payment.payment_type === 'point' 
+          ? `Required Points: ${Math.ceil(payment.item_price/1000)}`
+          : `Price: Rp ${payment.item_price.toLocaleString()}`;
+        return `
+        <div class="status-card">
+          <div class="status-card-content">
+            <div class="status-card-header">
+              <img src="${photo}" alt="${payment.item_name}" class="status-item-img">
+              <div>
+                <div class="status-item-name">${payment.item_name}</div>
+                <div class="status-item-price">${priceDisplay}</div>
+              </div>
+            </div>
+            <div class="status-info-row">
+              <b>Payment Method:</b> ${payment.payment_method}
+            </div>
+            <div class="status-info-row">
+              <b>Payment Status:</b> <span style="color:${isPaid ? '#2e7d32' : '#d32f2f'};font-weight:700;">${isPaid ? 'Complete' : 'Not Completed'}</span>
+            </div>
+            <div class="status-info-row">
+              <b>Order Status:</b> ${orderStatus}
+            </div>
+          </div>
+          <div class="status-timeline-vertical">
+            <div class="timeline-step-vertical ${activeIdx >= 0 ? 'active' : ''}">Ordered</div>
+            <div class="timeline-connector-vertical ${activeIdx > 0 ? 'active' : ''}"></div>
+            <div class="timeline-step-vertical ${activeIdx >= 1 ? 'active' : ''}">Processing</div>
+            <div class="timeline-connector-vertical ${activeIdx > 1 ? 'active' : ''}"></div>
+            <div class="timeline-step-vertical ${activeIdx >= 2 ? 'active' : ''}">Shipped</div>
+            <div class="timeline-connector-vertical ${activeIdx > 2 ? 'active' : ''}"></div>
+            <div class="timeline-step-vertical ${activeIdx >= 3 ? 'active' : ''}">Completed</div>
+          </div>
+        </div>
+        `;
+      }).join('');
+    }
+
+    window.markAsPaid = async function(paymentId) {
+      const { error } = await client
+        .from('payments')
+        .update({ status: 'complete' })
+        .eq('id', paymentId);
+      if (!error) {
+        loadPurchaseStatus();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', loadPurchaseStatus);
+    async function logout() {
+      const { error } = await client.auth.signOut();
+      if (!error) {
+        window.location.href = 'login.html';
+      }
+    }
+  </script>
+</body>
+</html>

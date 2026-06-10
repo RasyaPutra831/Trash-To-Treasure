@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trash to Treasure - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #b3f0e0, #f7d1dc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background-color: #fff;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2e7d32;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+
+    input[disabled] {
+      background-color: #f1f1f1;
+      color: #888;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #256428;
+    }
+
+    .error {
+      color: red;
+      font-size: 0.85em;
+      display: none;
+      margin-top: 5px;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      background: #2e7d32;
+      color: white;
+      border-radius: 5px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+      animation: slideIn 0.5s ease-out;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 1rem;
+        border-radius: 15px;
+      }
+
+      input, button {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Form pilihan awal -->
+    <div id="choiceForm">
+      <h2>Welcome</h2>
+      <p style="text-align:center;">Do you already have an account?</p>
+      <button onclick="showSignIn()">Yes, Sign In</button>
+      <br><br>
+      <button onclick="showSignUp()">No, Sign Up</button>
+    </div>
+
+    <!-- Form Sign In -->
+    <div id="signInForm" style="display: none;">
+      <h2>Sign In</h2>
+      <div class="form-group">
+        <label for="signinEmail">Email</label>
+        <input type="email" id="signinEmail" required />
+      </div>
+      <div class="form-group">
+        <label for="signinPassword">Password</label>
+        <input type="password" id="signinPassword" required />
+      </div>
+      <button type="submit" onclick="login()">Login</button>
+    </div>
+
+    <!-- Form Sign Up -->
+    <div id="signUpForm" style="display: none;">
+      <h2>Sign Up</h2>
+      <div class="form-group">
+        <label for="signupName">Full Name</label>
+        <input type="text" id="signupName" required />
+      </div>
+
+      <div class="form-group">
+        <label for="signupEmail">Email</label>
+        <input type="email" id="signupEmail" required />
+      </div>
+
+      <div class="form-group">
+        <label for="signupDOB">Date of Birth</label>
+        <input type="date" id="signupDOB" required />
+      </div>
+
+      <div class="form-group">
+        <label for="signupLocation">Location</label>
+        <input type="text" id="signupLocation" required />
+      </div>
+
+      <div class="form-group">
+        <label for="signupCountry">Country</label>
+        <input type="text" id="signupCountry" value="Indonesia" disabled />
+      </div>
+
+      <div class="form-group">
+        <label for="signupPassword">Create Password</label>
+        <input type="password" id="signupPassword" required />
+      </div>
+
+      <div class="form-group">
+        <label for="signupConfirmPassword">Confirm Password</label>
+        <input type="password" id="signupConfirmPassword" required />
+        <div id="passwordError" class="error">Passwords do not match</div>
+      </div>
+
+      <button type="button" onclick="submitSignUp()">Done</button>
+    </div>
+  </div>
+  <div id="notification" class="notification"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Check URL hash on page load
+    window.onload = function() {
+      if (window.location.hash === '#signin') {
+        showSignIn();
+      }
+    };
+
+    window.showSignUp = function () {
+      document.getElementById("choiceForm").style.display = "none";
+      document.getElementById("signUpForm").style.display = "block";
+    };
+
+    window.showSignIn = function () {
+      document.getElementById("choiceForm").style.display = "none";
+      document.getElementById("signInForm").style.display = "block";
+    };
+
+    window.submitSignUp = async function () {
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim();
+      const dob = document.getElementById("signupDOB").value.trim();
+      const location = document.getElementById("signupLocation").value.trim();
+      const password = document.getElementById("signupPassword").value;
+      const confirmPassword = document.getElementById("signupConfirmPassword").value;
+
+      if (!name || !email || !dob || !location || !password || !confirmPassword) {
+        showNotification("Please fill in all required fields.", true);
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        document.getElementById("passwordError").style.display = "block";
+        return;
+      } else {
+        document.getElementById("passwordError").style.display = "none";
+      }
+
+      // Sign up Supabase
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            name: name,
+            dob: dob,
+            location: location
+          }
+        }
+      });
+
+      if (error) {
+        showNotification("Sign up failed: " + error.message, true);
+      } else {
+        showNotification("Sign up successful! Please sign in.");
+        document.getElementById("signUpForm").style.display = "none";
+        document.getElementById("signInForm").style.display = "block";
+      }
+    };
+
+    window.login = async function () {
+      const email = document.getElementById("signinEmail").value.trim();
+      const password = document.getElementById("signinPassword").value;
+      if (!email || !password) {
+        showNotification("Please enter your email and password.", true);
+        return;
+      }
+
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        showNotification("Login failed: " + error.message, true);
+      } else {
+        window.location.href = "home.html";
+      }
+    };
+
+    function showNotification(message, isError = false) {
+      const notification = document.getElementById("notification");
+      notification.textContent = message;
+      notification.style.backgroundColor = isError ? '#d32f2f' : '#2e7d32';
+      notification.style.display = "block";
+      setTimeout(() => {
+        notification.style.display = "none";
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

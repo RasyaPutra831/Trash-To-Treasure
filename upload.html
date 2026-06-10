@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Upload Item - Trash to Treasure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    :root {
+      --green: #2e7d32;
+      --yellow: #ffd700;
+      --gray: #cccccc;
+      --light-green: #b3f0e0;
+      --light-pink: #f7d1dc;
+      --bg: #f9f9f9;
+      --purple: #035f17;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      min-height: 100vh;
+      background: linear-gradient(to right, var(--light-green), var(--light-pink));
+    }
+
+    .sidebar {
+      background: linear-gradient(to bottom, #40E0D0, #FF69B4);
+      color: white;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      transition: width 0.3s cubic-bezier(.4,0,.2,1);
+      box-shadow: 4px 0 24px rgba(0,0,0,0.13);
+      z-index: 1100;
+      width: 70px;
+      overflow: hidden;
+    }
+
+    .sidebar.expanded {
+      width: 250px;
+    }
+
+    .logo-container {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .hamburger {
+      cursor: pointer;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.3s ease;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      background: white;
+      border-radius: 3px;
+      transition: 0.3s;
+    }
+
+    .sidebar.expanded .hamburger span:first-child {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+
+    .sidebar.expanded .hamburger span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .sidebar.expanded .hamburger span:last-child {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+    }
+
+    .menu-item i {
+      display: inline-block;
+      font-size: 24px;
+      margin-right: 15px;
+    }
+
+    .menu-text {
+      display: none;
+    }
+
+    .sidebar.expanded .menu-text {
+      display: inline;
+    }
+
+    .sidebar .menu-item,
+    .sidebar .logo-container {
+      opacity: 1 !important;
+      transition: none;
+    }
+
+    .main-content {
+      padding: 40px 20px 20px 32px;
+      flex-grow: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      box-sizing: border-box;
+      transition: none;
+    }
+
+    .main-content.sidebar-expanded {
+    }
+
+    .profile-box {
+      position: fixed;
+      top: 0;
+      left: 70px;
+      bottom: 0;
+      width: 320px;
+      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
+      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
+      border-radius: 0 32px 32px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 24px 24px 24px;
+      z-index: 1000;
+      border-right: 2px solid #f1f1f1;
+      transform: translateX(-100%);
+      transition: transform 0.35s cubic-bezier(.4,0,.2,1), left 0.3s cubic-bezier(.4,0,.2,1);
+    }
+
+    .profile-box.active {
+      transform: translateX(0);
+    }
+
+    .profile-box .profile-avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #40E0D0 60%, #2e7d32 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(44,62,80,0.10);
+    }
+
+    .profile-box .profile-avatar .material-icons {
+      font-size: 64px;
+      color: #fff;
+    }
+
+    .profile-box h3 {
+      margin: 0;
+      font-size: 1.35em;
+      font-weight: 700;
+      color: #178a5c;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .profile-box .uid {
+      margin: 8px 0 0 0;
+      font-size: 1.05em;
+      color: #666;
+      text-align: center;
+      word-break: break-all;
+      font-weight: bold;
+      background: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      display: inline-block;
+    }
+
+    /* Indikator Poin */
+    .point-section {
+      margin: 28px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .point-title {
+      font-size: 1.08em;
+      color: #2e7d32;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .point-bar-outer {
+      width: 38px;
+      height: 160px;
+      background: #eee;
+      border-radius: 20px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 1.5px solid #d0d0d0;
+    }
+    .point-bar-inner {
+      width: 100%;
+      border-radius: 20px 20px 18px 18px;
+      background: linear-gradient(to top, var(--light-green), var(--light-pink));
+      transition: height 0.5s;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .point-value {
+      font-size: 1.08em;
+      color: #388e3c;
+      font-weight: 600;
+      margin-top: 2px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .profile-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+    }
+
+    .profile-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    .welcome-text {
+      font-size: 1.5em;
+      font-weight: 700;
+      color: #2e7d32;
+      margin-bottom: 30px;
+      width: 100%;
+      text-align: left;
+      letter-spacing: 1px;
+      margin-left: 40px;
+    }
+    .form-container {
+      max-width: 700px;
+      margin: 0 auto;
+      background-color: #f9f9f9;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 40px;
+      width: 100%;
+      margin-left: 40px;
+    }
+    h2 {
+      color: #2e7d32;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 5px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+    }
+    button[type="submit"] {
+      background-color: #2e7d32;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button[type="submit"]:hover {
+      background-color: #256428;
+    }
+    @media (max-width: 900px) {
+      .profile-box {
+        position: static;
+        margin: 20px auto 0 auto;
+        border-radius: 20px;
+        width: 90vw;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+      }
+      .sidebar {
+        width: 70px;
+      }
+      .form-container {
+        margin-left: 0;
+      }
+      .welcome-text {
+        margin-left: 0;
+      }
+    }
+    @media (max-width: 1100px) {
+      .main-content {
+        max-width: 100vw;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      background: #2e7d32;
+      color: white;
+      border-radius: 5px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Tambahan agar profile box muncul di sebelah kanan sidebar saat expanded */
+    .sidebar.expanded ~ .profile-box {
+      left: 250px;
+    }
+
+    /* Tambahan desain modern untuk upload */
+    .upload-section {
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .upload-card {
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
+      padding: 56px 56px 38px 56px;
+      max-width: 750px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: box-shadow 0.2s;
+    }
+    .upload-card:hover {
+      box-shadow: 0 12px 40px rgba(44,62,80,0.18);
+    }
+    .upload-icon {
+      font-size: 3.5em;
+      color: #40E0D0;
+      margin-bottom: 10px;
+    }
+    .upload-title {
+      font-size: 1.5em;
+      font-weight: 700;
+      color: #178a5c;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .upload-card form {
+      background: linear-gradient(135deg, #e0f7f4 80%, #f7d1dc 100%);
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(44,62,80,0.06);
+      padding: 24px 0 18px 0;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      box-shadow: none;
+      padding: 0;
+    }
+    .upload-form-group {
+      width: 100%;
+      margin-bottom: 18px;
+      max-width: 600px;
+    }
+    .upload-form-group label {
+      font-size: 0.98em;
+      font-weight: 600;
+      color: #178a5c;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .upload-form-group input,
+    .upload-form-group textarea,
+    .upload-form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #b3f0e0;
+      border-radius: 12px;
+      font-size: 1em;
+      margin-top: 2px;
+      background: #f7fafc;
+      transition: border 0.2s;
+    }
+    .upload-form-group input:focus,
+    .upload-form-group textarea:focus,
+    .upload-form-group select:focus {
+      border: 1.5px solid #40E0D0;
+      outline: none;
+    }
+    .upload-btn {
+      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 0;
+      font-size: 1.13em;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+      transition: background 0.2s, transform 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .upload-btn:hover {
+      background: linear-gradient(90deg, #178a5c 60%, #40E0D0 100%);
+      transform: scale(1.04);
+    }
+    .upload-preview {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .upload-preview img {
+      max-width: 180px;
+      max-height: 180px;
+      border-radius: 16px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(44,62,80,0.10);
+      object-fit: cover;
+    }
+    .upload-tips {
+      background: #f7d1dc;
+      border-radius: 18px;
+      padding: 40px 60px;
+      max-width: 1000px;
+      color: #035f17;
+      font-size: 1.08em;
+      box-shadow: 0 2px 10px rgba(44,62,80,0.08);
+      margin: 0 auto;
+      margin-top: 18px;
+    }
+    .upload-tips h4 {
+      margin-top: 0;
+      color: #d32f2f;
+      font-size: 1.13em;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 900px) {
+      .upload-section {
+        flex-direction: column;
+        gap: 18px;
+        align-items: stretch;
+      }
+      .upload-card, .upload-tips {
+        max-width: 98vw;
+        margin: 0 auto;
+      }
+    }
+
+    /* Tambahan: lebar form, font modern, custom file input */
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+    body, .upload-card, .upload-form-group input, .upload-form-group textarea, .upload-form-group select, .upload-btn {
+      font-family: 'Quicksand', 'Poppins', Arial, sans-serif !important;
+    }
+    .upload-card {
+      max-width: 600px;
+      padding: 48px 48px 38px 48px;
+    }
+    .upload-form-group input[type="file"] {
+      display: none;
+    }
+    .custom-file-label {
+      display: inline-block;
+      background: linear-gradient(90deg, #40E0D0 60%, #2e7d32 100%);
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1.08em;
+      cursor: pointer;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 0 2px 8px rgba(44,62,80,0.10);
+    }
+    .custom-file-label:hover {
+      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
+      transform: scale(1.04);
+    }
+    #fileName {
+      display: block;
+      margin-top: 6px;
+      color: #178a5c;
+      font-size: 0.98em;
+      font-style: italic;
+      word-break: break-all;
+    }
+
+    /* Notifikasi upload sukses sebagai modal box */
+    #successModalBox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.25);
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+    }
+    #successModalBox.active {
+      display: flex;
+    }
+    .success-modal-content {
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 8px 32px rgba(44,62,80,0.18);
+      padding: 48px 38px 32px 38px;
+      max-width: 420px;
+      width: 90vw;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.3s;
+    }
+    .success-modal-content h2 {
+      color: #2e7d32;
+      margin-bottom: 18px;
+    }
+    .success-modal-content p {
+      font-size: 1.13em;
+      margin-bottom: 28px;
+    }
+    .success-modal-content .success-actions {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+    }
+    .success-modal-content button {
+      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 32px;
+      font-size: 1.1em;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .success-modal-content button:hover {
+      background: linear-gradient(90deg, #178a5c 60%, #40E0D0 100%);
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+<body>
+  <nav class="sidebar" id="sidebar">
+    <div class="logo-container">
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <a href="home.html" class="menu-item active">
+      <i class="material-icons">home</i>
+      <span class="menu-text">Home</span>
+    </a>
+    <a href="#" class="menu-item" id="profileMenu">
+      <i class="material-icons">person</i>
+      <span class="menu-text">Profile</span>
+    </a>
+    <a href="#" class="menu-item" onclick="logout()">
+      <i class="material-icons">logout</i>
+      <span class="menu-text">Logout</span>
+    </a>
+  </nav>
+  <div class="profile-overlay" id="profileOverlay" style="display:none;"></div>
+  <div class="profile-box" id="profileBox">
+    <button id="closeProfileBtn" style="position:absolute;left:16px;top:16px;background:none;border:none;cursor:pointer;font-size:1.7em;color:#2e7d32;z-index:2;">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    <div class="profile-avatar">
+      <span class="material-icons">person</span>
+    </div>
+    <h3 id="userName">Loading...</h3>
+    <p id="userUid" class="uid"></p>
+    <div class="point-section">
+      <div class="point-title">Your Point</div>
+      <div class="point-bar-outer">
+        <div class="point-bar-inner" id="pointBar" style="height:0%"></div>
+      </div>
+      <div class="point-value" id="pointValue">0 / 100</div>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="welcome-text" id="welcomeText">Ready to preserve the Earth, let's upload your trash here!!</div>
+    <div class="upload-tips" style="margin-bottom:32px; margin-top:0;">
+      <h4>Tips for a Successful Upload</h4>
+      <ul style="padding-left:18px;margin:0;">
+        <li>Use a clear and bright photo of your item</li>
+        <li>Write a short, informative description</li>
+        <li>Fill in the correct location and category</li>
+        <li>Make sure your item is clean and ready to be recycled</li>
+      </ul>
+    </div>
+    <div class="upload-section">
+      <div class="upload-card">
+        <span class="material-icons upload-icon">cloud_upload</span>
+        <div class="upload-title">Upload Your Item</div>
+        <form id="uploadForm">
+          <div class="upload-form-group">
+            <label>Item Name</label>
+            <input type="text" id="itemName" placeholder="e.g. Recycled Lamp" required />
+          </div>
+          <div class="upload-form-group">
+            <label>Description</label>
+            <textarea id="itemDescription" rows="3" placeholder="Describe your item..." required></textarea>
+          </div>
+          <div class="upload-form-group">
+            <label>Location</label>
+            <input type="text" id="itemLocation" placeholder="e.g. Jakarta" required />
+          </div>
+          <div class="upload-form-group">
+            <label>Category</label>
+            <select id="itemCategory" required>
+              <option value="Plastic">Plastic</option>
+              <option value="Metal">Metal</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+          <div class="upload-form-group upload-preview">
+            <label>Upload Photo</label>
+            <label for="itemPhoto" class="custom-file-label">Choose File</label>
+            <input type="file" id="itemPhoto" accept="image/*" required />
+            <span id="fileName">No file chosen</span>
+            <img id="previewImg" src="" style="display:none;" alt="Preview" />
+          </div>
+          <button type="submit" class="upload-btn">Upload</button>
+        </form>
+      </div>
+    </div>
+    <div id="successModalBox">
+      <div class="success-modal-content">
+        <h2>Your upload is success!</h2>
+        <p>Thank you for contributing to a greener environment🌱<br>You have helped the movement <b>Go Green</b> and make the Earth a better place!<br>Next, do you want to monitor what process the item you sent is currently in?</p>
+        <div class="success-actions">
+          <button id="successBackHomeBtn">No, Back to Home</button>
+          <button id="successNextBtn">Yes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="notification" class="notification"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const sidebar = document.getElementById('sidebar');
+    const hamburger = document.getElementById('hamburger');
+    const profileMenu = document.getElementById('profileMenu');
+    const profileBox = document.getElementById('profileBox');
+    const closeProfileBtn = document.getElementById('closeProfileBtn');
+    const profileOverlay = document.getElementById('profileOverlay');
+
+    document.addEventListener('DOMContentLoaded', function() {
+      hamburger.addEventListener('click', () => {
+        sidebar.classList.toggle('expanded');
+        profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      });
+      profileMenu.addEventListener('click', (e) => {
+        e.preventDefault();
+        profileBox.classList.add('active');
+        profileOverlay.classList.add('active');
+      });
+      closeProfileBtn.addEventListener('click', () => {
+        profileBox.classList.remove('active');
+        profileOverlay.classList.remove('active');
+      });
+      document.addEventListener('mousedown', function(e) {
+        if (profileBox.classList.contains('active') && 
+            !profileBox.contains(e.target) && 
+            e.target !== profileMenu) {
+          profileBox.classList.remove('active');
+          profileOverlay.classList.remove('active');
+        }
+      });
+      profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      const observer = new MutationObserver(() => {
+        profileBox.style.left = sidebar.classList.contains('expanded') ? '250px' : '70px';
+      });
+      observer.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+
+      // Tambahkan event listener tombol sukses modal
+      const successBackHomeBtn = document.getElementById("successBackHomeBtn");
+      const successNextBtn = document.getElementById("successNextBtn");
+      if (successBackHomeBtn) {
+        successBackHomeBtn.onclick = hideSuccessModalBox;
+      }
+      if (successNextBtn) {
+        successNextBtn.onclick = goToTrackingFromModal;
+      }
+    });
+
+    function showNotification(message, isError = false) {
+      const notification = document.getElementById("notification");
+      notification.textContent = message;
+      notification.style.backgroundColor = isError ? '#d32f2f' : '#2e7d32';
+      notification.style.display = "block";
+      setTimeout(() => {
+        notification.style.display = "none";
+      }, 3000);
+    }
+
+    async function showUserProfile() {
+      const { data, error } = await client.auth.getUser();
+      if (data.user) {
+        const user = data.user;
+        document.getElementById("userName").innerText = user.user_metadata?.name || "User";
+        document.getElementById("userUid").innerText = `User ID: ${user.id.slice(-6)}`;
+
+        // Ambil point user dari tabel users
+        const { data: userProfile, error: userProfileError } = await client
+          .from('users')
+          .select('points')
+          .eq('id', user.id)
+          .single();
+        let point = userProfile?.points ?? 0;
+        let maxPoint = 100;
+        let percent = Math.min(100, Math.round((point / maxPoint) * 100));
+        
+        document.getElementById('pointBar').style.height = percent + '%';
+        document.getElementById('pointValue').innerText = `${point} / ${maxPoint}`;
+      } else {
+        window.location.href = "login.html";
+      }
+    }
+
+    showUserProfile();
+
+    const uploadForm = document.getElementById("uploadForm");
+    uploadForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+      const itemName = document.getElementById("itemName").value;
+      const itemDescription = document.getElementById("itemDescription").value;
+      const itemLocation = document.getElementById("itemLocation").value;
+      const itemCategory = document.getElementById("itemCategory").value;
+      const itemPhoto = document.getElementById("itemPhoto").files[0];
+
+      if (!itemName || !itemDescription || !itemLocation || !itemCategory || !itemPhoto) {
+        showNotification("Mohon isi semua field dan upload foto.");
+        return;
+      }
+
+      // Ambil user id dari Supabase Auth
+      const { data: userData, error: userError } = await client.auth.getUser();
+      if (userError || !userData.user) {
+        showNotification("User belum login.", true);
+        return;
+      }
+      const userId = userData.user.id;
+
+      try {
+        // Upload file ke Supabase Storage
+        const filePath = `${userId}/${Date.now()}_${itemPhoto.name}`;
+        const { data: uploadData, error: uploadError } = await client.storage
+          .from('uploads')
+          .upload(filePath, itemPhoto);
+
+        if (uploadError) {
+          showNotification("Gagal upload foto.", true);
+          return;
+        }
+
+        // Dapatkan public URL file
+        const { data: publicUrlData } = client.storage
+          .from('uploads')
+          .getPublicUrl(filePath);
+
+        // Insert data ke tabel items
+        const { error: insertError } = await client
+          .from('items')
+          .insert([{
+            name: itemName,
+            description: itemDescription,
+            location: itemLocation,
+            category: itemCategory,
+            photo_url: publicUrlData.publicUrl,
+            user_id: userId,
+            status: 'available',
+            created_at: new Date().toISOString()
+          }]);
+
+        if (insertError) {
+          showNotification("Gagal menyimpan data item.", true);
+          return;
+        }
+
+        // Update point user (+1 point untuk setiap upload)
+        let { data: currentUser, error: userError } = await client
+          .from('users')
+          .select('points')
+          .eq('id', userId)
+          .single();
+
+        if (userError || !currentUser) {
+          // Jika user belum ada, insert user baru dengan point 1 dan isi semua kolom wajib
+          const { data: userData } = await client.auth.getUser();
+          const { error: insertUserError } = await client
+            .from('users')
+            .insert([{
+              id: userId,
+              name: userData.user.user_metadata?.name || '',
+              email: userData.user.email || '',
+              created_at: new Date().toISOString(),
+              points: 1
+            }]);
+          if (insertUserError) {
+            showNotification("Gagal membuat user baru.", true);
+            return;
+          }
+        } else {
+          // Jika user sudah ada, update point
+          const newPoints = currentUser.points + 1;
+          const { error: updateError } = await client
+            .from('users')
+            .update({ points: newPoints })
+            .eq('id', userId);
+          if (updateError) {
+            showNotification("Gagal update point user.", true);
+            return;
+          }
+        }
+
+        // Update tampilan point
+        await showUserProfile();
+        
+        showSuccessModalBox();
+        uploadForm.reset();
+        
+        // Reset preview gambar
+        const previewImg = document.getElementById('previewImg');
+        const fileName = document.getElementById('fileName');
+        previewImg.src = '';
+        previewImg.style.display = 'none';
+        fileName.textContent = 'No file chosen';
+        
+      } catch (error) {
+        console.error('Error:', error);
+        showNotification("Terjadi kesalahan saat upload.", true);
+      }
+    });
+
+    // Tambahkan JS preview gambar & file name
+    const itemPhotoInput = document.getElementById('itemPhoto');
+    const previewImg = document.getElementById('previewImg');
+    const fileName = document.getElementById('fileName');
+    itemPhotoInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          previewImg.src = evt.target.result;
+          previewImg.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+        fileName.textContent = file.name;
+      } else {
+        previewImg.src = '';
+        previewImg.style.display = 'none';
+        fileName.textContent = 'No file chosen';
+      }
+    });
+
+    // Tampilkan modal box sukses, sembunyikan form dan tips
+    function showSuccessModalBox() {
+      document.getElementById("successModalBox").classList.add("active");
+      document.getElementById("formContainer")?.classList.add("hidden");
+      document.getElementById("welcomeText")?.classList.add("hidden");
+      document.querySelector('.upload-section')?.classList.add("hidden");
+      document.querySelector('.upload-tips')?.classList.add("hidden");
+    }
+    function hideSuccessModalBox() {
+      document.getElementById("successModalBox").classList.remove("active");
+      window.location.href = "home.html";
+    }
+    function goToTrackingFromModal() {
+      document.getElementById("successModalBox").classList.remove("active");
+      window.location.href = "tracking.html";
+    }
+    async function logout() {
+      const { error } = await client.auth.signOut();
+      if (!error) {
+        window.location.href = 'login.html';
+      }
+    }
+  </script>
+</body>
+</html>
