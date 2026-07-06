@@ -3,454 +3,244 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Status Info - Trash to Treasure</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <title>Status Info — Trash to Treasure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="app.css"/>
   <style>
-    :root {
-      --green: #2e7d32;
-      --yellow: #ffd700;
-      --gray: #cccccc;
-      --light-green: #b3f0e0;
-      --light-pink: #f7d1dc;
-      --bg: #f9f9f9;
-      --purple: #035f17;
-    }
     body {
       margin: 0;
-      font-family: 'Poppins', sans-serif;
       min-height: 100vh;
-      background: linear-gradient(to right, var(--light-green), var(--light-pink));
+      background: var(--bg);
       overflow-x: hidden;
     }
-    .sidebar {
-      background: linear-gradient(to bottom, #40E0D0, #FF69B4);
-      color: white;
-      height: 100vh;
-      position: fixed;
-      left: 0;
-      top: 0;
-      transition: width 0.3s cubic-bezier(.4,0,.2,1);
-      box-shadow: 4px 0 24px rgba(0,0,0,0.13);
-      z-index: 1100;
-      width: 70px;
-      overflow: hidden;
-    }
-    .sidebar.expanded {
-      width: 250px;
-    }
-    .logo-container {
-      padding: 20px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo-text {
-      font-size: 16px;
-      font-weight: 600;
-      color: white;
-    }
-    .hamburger {
-      cursor: pointer;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: transform 0.3s ease;
-    }
-    .hamburger span {
-      display: block;
-      width: 25px;
-      height: 3px;
-      background: white;
-      border-radius: 3px;
-      transition: 0.3s;
-    }
-    .sidebar.expanded .hamburger span:first-child {
-      transform: rotate(45deg) translate(5px, 5px);
-    }
-    .sidebar.expanded .hamburger span:nth-child(2) {
-      opacity: 0;
-    }
-    .sidebar.expanded .hamburger span:last-child {
-      transform: rotate(-45deg) translate(5px, -5px);
-    }
-    .menu-item {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      cursor: pointer;
-      transition: 0.2s;
-      color: white;
-      text-decoration: none;
-      font-size: 18px;
-    }
-    .menu-item i {
-      display: inline-block;
-      font-size: 24px;
-      margin-right: 15px;
-    }
-    .menu-text {
-      display: none;
-    }
-    .sidebar.expanded .menu-text {
-      display: inline;
-    }
-    .sidebar .menu-item,
-    .sidebar .logo-container {
-      opacity: 1 !important;
-      transition: none;
-    }
+
     .main-content {
-      padding: 40px 10px 20px 70px;
-      margin-left: 90px;
+      padding: 44px 32px 48px 102px;
       box-sizing: border-box;
       min-height: 100vh;
+      max-width: 1160px;
+      margin: 0 auto;
     }
-    .profile-box {
-      position: fixed;
-      top: 0;
-      left: 70px;
-      bottom: 0;
-      width: 320px;
-      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
-      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
-      border-radius: 0 32px 32px 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 24px 24px 24px;
-      z-index: 1000;
-      border-right: 2px solid #f1f1f1;
-      transform: translateX(-100%);
-      transition: transform 0.35s cubic-bezier(.4,0,.2,1), left 0.3s cubic-bezier(.4,0,.2,1);
-    }
-    .profile-box.active {
-      transform: translateX(0);
-    }
-    .sidebar.expanded ~ .profile-box {
-      left: 250px;
-    }
-    .profile-box .profile-avatar {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #40E0D0 60%, #2e7d32 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 10px rgba(44,62,80,0.10);
-    }
-    .profile-box .profile-avatar .material-icons {
-      font-size: 64px;
-      color: #fff;
-    }
-    .profile-box h3 {
-      margin: 0;
-      font-size: 1.35em;
-      font-weight: 700;
-      color: #178a5c;
-      text-align: center;
-      margin-bottom: 4px;
-    }
-    .profile-box .uid {
-      margin: 8px 0 0 0;
-      font-size: 1.05em;
-      color: #666;
-      text-align: center;
-      word-break: break-all;
-      font-weight: bold;
-      background: none;
-      border-radius: 0;
-      padding: 0;
-      box-shadow: none;
-      display: inline-block;
-    }
-    /* Indikator Poin */
-    .point-section {
-      margin: 28px 0 0 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .point-title {
-      font-size: 1.08em;
-      color: #2e7d32;
-      font-weight: 600;
-      margin-bottom: 8px;
-      letter-spacing: 0.5px;
-    }
-    .point-bar-outer {
-      width: 38px;
-      height: 160px;
-      background: #eee;
-      border-radius: 20px;
-      display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-      margin-bottom: 8px;
-      border: 1.5px solid #d0d0d0;
-    }
-    .point-bar-inner {
-      width: 100%;
-      border-radius: 20px 20px 18px 18px;
-      background: linear-gradient(to top, var(--light-green), var(--light-pink));
-      transition: height 0.5s;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .point-value {
-      font-size: 1.08em;
-      color: #388e3c;
-      font-weight: 600;
-      margin-top: 2px;
-      text-align: center;
-      letter-spacing: 0.5px;
-    }
+
+    .status-header { animation: fade-up 0.5s var(--ease) both; }
+
     .status-list {
-      max-width: 1100px;
-      margin: 10px 0 0 10px;
+      margin-top: 4px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      justify-content: flex-start;
+      gap: 20px;
     }
-    @media (max-width: 900px) {
-      .status-list {
-        grid-template-columns: 1fr;
-        margin: 0 10px;
-      }
-      .status-card {
-        flex-direction: column;
-      }
-      .status-timeline-vertical {
-        flex-direction: row;
-        margin-left: 0;
-        margin-top: 12px;
-        min-width: 0;
-      }
-    }
+
     .status-card {
       display: flex;
       flex-direction: row;
       align-items: flex-start;
+      gap: 16px;
       min-width: 0;
-      background: #fff;
-      border-radius: 16px;
-      box-shadow: 0 2px 10px rgba(44,62,80,0.08);
-      padding: 24px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 22px 20px;
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+      animation: fade-up 0.5s var(--ease) both;
     }
+    .status-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .status-card-content { flex: 1; min-width: 0; }
+
     .status-card-header {
       display: flex;
       align-items: center;
-      gap: 18px;
-      margin-bottom: 12px;
+      gap: 16px;
+      margin-bottom: 14px;
     }
     .status-item-img {
-      width: 90px;
-      height: 90px;
+      width: 76px;
+      height: 76px;
       object-fit: cover;
-      border-radius: 12px;
-      background: #f4f4f4;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
     .status-item-name {
-      font-size: 1.15em;
+      font-family: var(--font-display);
+      font-size: 16px;
       font-weight: 700;
-      color: #178a5c;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      text-transform: capitalize;
     }
     .status-item-price {
-      color: #035f17;
+      color: var(--text-2);
       font-weight: 600;
+      font-size: 13.5px;
       margin-top: 4px;
+      font-variant-numeric: tabular-nums;
     }
+
     .status-info-row {
-      margin-bottom: 8px;
-      font-size: 1.05em;
+      margin-bottom: 7px;
+      font-size: 13.5px;
+      color: var(--text-2);
     }
-    .status-info-row .paid { color: #2e7d32; font-weight: 700; }
-    .status-info-row .pending { color: #d32f2f; font-weight: 700; }
+    .status-info-row b { color: var(--text); font-weight: 600; }
+    .status-info-row .paid { color: var(--success); font-weight: 700; }
+    .status-info-row .pending { color: var(--error); font-weight: 700; }
+
     .mark-paid-btn {
-      margin-left: 16px;
-      background: #ffd700;
-      color: #035f17;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 18px;
+      margin-left: 12px;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+      border-radius: var(--r-sm);
+      padding: 5px 14px;
       font-weight: 600;
+      font-size: 12.5px;
+      font-family: var(--font-body);
       cursor: pointer;
+      transition: background var(--dur) var(--ease);
     }
-    .status-timeline {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      margin-top: 10px;
-    }
-    .timeline-step {
-      padding: 7px 16px;
-      border-radius: 8px;
-      background: #eee;
-      color: #666;
-      font-weight: 600;
-      text-align: center;
-      min-width: 100px;
-      position: relative;
-      z-index: 1;
-      margin: 0 0 0 0;
-    }
-    .timeline-step.active {
-      background: #b3f0e0;
-      color: #2e7d32;
-    }
-    .timeline-connector {
-      height: 4px;
-      width: 32px;
-      background: #eee;
-      border-radius: 2px;
-      margin: 0 -2px;
-      z-index: 0;
-      transition: background 0.2s;
-    }
-    .timeline-connector.active {
-      background: #2e7d32;
-    }
-    .status-timeline-horizontal {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      margin-top: 18px;
-      gap: 0;
-    }
-    .timeline-step-horizontal {
-      padding: 7px 16px;
-      border-radius: 8px;
-      background: #eee;
-      color: #666;
-      font-weight: 600;
-      text-align: center;
-      min-width: 100px;
-      position: relative;
-      z-index: 1;
-      margin: 0 0 0 0;
-    }
-    .timeline-step-horizontal.active {
-      background: #b3f0e0;
-      color: #2e7d32;
-    }
-    .timeline-connector-horizontal {
-      height: 4px;
-      width: 32px;
-      background: #eee;
-      border-radius: 2px;
-      margin: 0 -2px;
-      z-index: 0;
-      transition: background 0.2s;
-    }
-    .timeline-connector-horizontal.active {
-      background: #2e7d32;
-    }
-    .item-info-btn {
-      margin-left: 16px;
-      background: #40E0D0;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 4px 14px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.98em;
-      transition: background 0.2s;
-    }
-    .item-info-btn:hover {
-      background: #178a5c;
-    }
-    /* Tambahkan CSS untuk timeline vertikal */
+    .mark-paid-btn:hover { background: var(--emerald-100); }
+
     .status-timeline-vertical {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      margin-left: 18px;
-      margin-top: 0;
-      min-width: 110px;
+      align-items: stretch;
+      gap: 0;
+      min-width: 116px;
+      flex-shrink: 0;
+      padding-left: 14px;
+      border-left: 1px solid var(--border);
     }
     .timeline-step-vertical {
-      padding: 7px 16px;
-      border-radius: 8px;
-      background: #eee;
-      color: #666;
-      font-weight: 600;
-      text-align: center;
-      min-width: 90px;
       position: relative;
-      z-index: 1;
-      margin: 0 0 0 0;
+      padding: 5px 10px 5px 22px;
+      border-radius: var(--r-sm);
+      background: none;
+      color: var(--text-3);
+      font-weight: 500;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    .timeline-step-vertical::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
     }
     .timeline-step-vertical.active {
-      background: #b3f0e0;
-      color: #2e7d32;
-    }
-    .timeline-connector-vertical {
-      width: 4px;
-      height: 18px;
-      background: #eee;
-      border-radius: 2px;
-      margin: 0 auto;
-      z-index: 0;
-      transition: background 0.2s;
-    }
-    .timeline-connector-vertical.active {
-      background: #2e7d32;
-    }
-    .status-card-content {
-      flex: 1;
-    }
-    @media (max-width: 700px) {
-      .status-card {
-        flex-direction: column;
-      }
-      .status-timeline-vertical {
-        flex-direction: row;
-        margin-right: 0;
-        margin-bottom: 12px;
-        min-width: 0;
-      }
-    }
-    .empty-message-status {
-      position: fixed;
-      left: 50%;
-      bottom: 45vh;
-      transform: translateX(-50%);
-      color: #178a5c;
-      font-size: 1.3em;
-      background: rgba(255,255,255,0.85);
-      border-radius: 18px;
-      padding: 24px 38px;
-      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
-      z-index: 10;
-      text-align: center;
+      color: var(--emerald-700);
       font-weight: 600;
     }
+    .timeline-step-vertical.active::before {
+      background: var(--emerald-500);
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px var(--emerald-100);
+    }
+    .timeline-connector-vertical {
+      width: 2px;
+      height: 14px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-left: 11px;
+      transition: background var(--dur) var(--ease);
+    }
+    .timeline-connector-vertical.active { background: var(--emerald-500); }
+
+    .status-timeline, .status-timeline-horizontal {
+      display: flex;
+      align-items: center;
+      margin-top: 12px;
+      gap: 0;
+    }
+    .timeline-step, .timeline-step-horizontal {
+      padding: 6px 14px;
+      border-radius: var(--r-full);
+      background: var(--surface-2);
+      color: var(--text-3);
+      font-weight: 600;
+      font-size: 12.5px;
+      text-align: center;
+      min-width: 90px;
+    }
+    .timeline-step.active, .timeline-step-horizontal.active {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+    }
+    .timeline-connector, .timeline-connector-horizontal {
+      height: 2px;
+      width: 26px;
+      background: var(--border);
+      border-radius: 2px;
+    }
+    .timeline-connector.active, .timeline-connector-horizontal.active { background: var(--emerald-500); }
+
+    .item-info-btn {
+      margin-left: 12px;
+      background: var(--surface);
+      color: var(--emerald-700);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      padding: 4px 14px;
+      font-weight: 600;
+      font-size: 12.5px;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .item-info-btn:hover { background: var(--emerald-50); border-color: var(--emerald-500); }
+
+    @media (max-width: 980px) {
+      .status-list { grid-template-columns: 1fr; }
+    }
     @media (max-width: 700px) {
-      .empty-message-status {
-        padding: 14px 8vw;
-        font-size: 1.1em;
+      .main-content { padding: 28px 16px 32px 86px; }
+      .status-card { flex-direction: column; }
+      .status-timeline-vertical {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+        padding-top: 12px;
+        margin-top: 4px;
+        width: 100%;
+        gap: 2px;
+      }
+      .timeline-connector-vertical {
+        width: 14px;
+        height: 2px;
+        margin-left: 0;
       }
     }
   </style>
 </head>
-<body>
+<body class="app">
   <nav class="sidebar" id="sidebar">
     <div class="logo-container">
-      <div class="hamburger" id="hamburger">
+      <div class="hamburger" id="hamburger" role="button" aria-label="Toggle menu" tabindex="0">
         <span></span>
         <span></span>
         <span></span>
       </div>
+      <span class="logo-text menu-text">Trash to Treasure</span>
     </div>
     <a href="home.html" class="menu-item">
       <i class="material-icons">home</i>
@@ -467,7 +257,7 @@
   </nav>
   <div class="profile-overlay" id="profileOverlay"></div>
   <div class="profile-box" id="profileBox">
-    <button id="closeProfileBtn" style="position:absolute;left:16px;top:16px;background:none;border:none;cursor:pointer;font-size:1.7em;color:#2e7d32;z-index:2;">
+    <button id="closeProfileBtn" aria-label="Close profile">
       <span class="material-icons">arrow_back</span>
     </button>
     <div class="profile-avatar">
@@ -476,7 +266,7 @@
     <h3 id="userName">Loading...</h3>
     <p id="userUid" class="uid"></p>
     <div class="point-section">
-      <div class="point-title">Your Point</div>
+      <div class="point-title">Your Points</div>
       <div class="point-bar-outer">
         <div class="point-bar-inner" id="pointBar" style="height:0%"></div>
       </div>
@@ -484,13 +274,16 @@
     </div>
   </div>
   <div class="main-content">
-    <h1 style="margin-bottom:24px;">Your Purchase Status</h1>
+    <div class="status-header">
+      <h1 class="page-title">Your purchase status</h1>
+      <p class="page-subtitle">Every order you've placed, with payment and delivery progress.</p>
+    </div>
     <div class="status-list" id="statusList"></div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const SUPABASE_URL = 'https://plflziwaxxstcbmcxgib.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_9iLpmFtpQbeKMAaTdUQhUw_NRxiyvkr';
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const sidebar = document.getElementById('sidebar');
@@ -557,12 +350,12 @@
 
     async function loadPurchaseStatus() {
       const statusList = document.getElementById('statusList');
-      statusList.innerHTML = '<div style="text-align:center;padding:40px 0;color:#888;">Loading...</div>';
+      statusList.innerHTML = '<div class="empty-message">Loading your purchases...</div>';
 
       // Get user
       const { data: userData, error: userError } = await client.auth.getUser();
       if (userError || !userData.user) {
-        statusList.innerHTML = '<div style="text-align:center;padding:40px 0;color:#d32f2f;">Please login first.</div>';
+        statusList.innerHTML = '<div class="empty-message">Please login first.</div>';
         return;
       }
       const userId = userData.user.id;
@@ -575,11 +368,11 @@
         .order('created_at', { ascending: false });
 
       if (error) {
-        statusList.innerHTML = '<div style="text-align:center;padding:40px 0;color:#d32f2f;">Failed to load data.</div>';
+        statusList.innerHTML = '<div class="empty-message" style="color:#dc2626;">Failed to load data. Please try again.</div>';
         return;
       }
       if (!payments || payments.length === 0) {
-        statusList.innerHTML = `<div class='empty-message-status'>You haven't bought any items yet.</div>`;
+        statusList.innerHTML = `<div class='empty-message-status'>You haven't bought any items yet. Browse recycled products to place your first order!</div>`;
         return;
       }
 
@@ -606,7 +399,7 @@
               <b>Payment Method:</b> ${payment.payment_method}
             </div>
             <div class="status-info-row">
-              <b>Payment Status:</b> <span style="color:${isPaid ? '#2e7d32' : '#d32f2f'};font-weight:700;">${isPaid ? 'Complete' : 'Not Completed'}</span>
+              <b>Payment Status:</b> <span style="color:${isPaid ? '#059669' : '#dc2626'};font-weight:700;">${isPaid ? 'Complete' : 'Not Completed'}</span>
             </div>
             <div class="status-info-row">
               <b>Order Status:</b> ${orderStatus}

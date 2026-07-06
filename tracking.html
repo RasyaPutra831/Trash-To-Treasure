@@ -3,467 +3,266 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Item Tracking - Trash to Treasure</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <title>Item Tracking — Trash to Treasure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="app.css"/>
   <style>
-    :root {
-      --green: #2e7d32;
-      --yellow: #ffd700;
-      --gray: #cccccc;
-      --light-green: #b3f0e0;
-      --light-pink: #f7d1dc;
-      --bg: #f9f9f9;
-      --purple: #035f17;
-    }
-
     body {
       margin: 0;
-      font-family: 'Poppins', sans-serif;
       display: flex;
-      height: 100vh;
-      background: linear-gradient(to right, var(--light-green), var(--light-pink));
-    }
-
-    .sidebar {
-      background: linear-gradient(to bottom, #40E0D0, #FF69B4);
-      color: white;
-      height: 100vh;
-      position: fixed;
-      left: 0;
-      top: 0;
-      transition: width 0.3s cubic-bezier(.4,0,.2,1);
-      box-shadow: 4px 0 24px rgba(0,0,0,0.13);
-      z-index: 1100;
-      width: 70px;
-      overflow: hidden;
-    }
-
-    .sidebar.expanded {
-      width: 250px;
-    }
-
-    .logo-container {
-      padding: 20px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .hamburger {
-      cursor: pointer;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: transform 0.3s ease;
-    }
-
-    .hamburger span {
-      display: block;
-      width: 25px;
-      height: 3px;
-      background: white;
-      border-radius: 3px;
-      transition: 0.3s;
-    }
-
-    .menu-item {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      cursor: pointer;
-      transition: 0.2s;
-      color: rgb(255, 255, 255);
-      text-decoration: none;
-    }
-
-    .menu-item:hover {
-      background: rgba(255,255,255,0.1);
-    }
-
-    .menu-item.active {
-      background: rgba(255,255,255,0.2);
-    }
-
-    .menu-item i {
-      font-size: 24px;
-      margin-right: 15px;
-    }
-
-    .menu-text {
-      display: none;
-    }
-
-    .sidebar.expanded .menu-text {
-      display: inline;
+      min-height: 100vh;
+      background: var(--bg);
     }
 
     .main-content {
-      padding: 40px 20px 20px 32px;
+      padding: 44px 32px 48px 102px;
       flex-grow: 1;
       margin: 0 auto;
       box-sizing: border-box;
-      transition: none;
       width: 100%;
+      max-width: 1100px;
     }
 
     .tracking-header {
-      background: transparent;
-      padding: 20px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      text-align: center;
+      margin-bottom: 28px;
+      animation: fade-up 0.5s var(--ease) both;
     }
-
-    .tracking-header h1 {
-      color: var(--purple);
-      margin: 0 0 10px 0;
-      font-size: 2.5em;
-      display: inline-block;
-      background: white;
-      padding: 10px 30px;
-      border-radius: 10px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    }
-
     .tracking-filters {
       display: flex;
-      gap: 15px;
-      margin-top: 15px;
-      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
     }
-
     .filter-select {
-      padding: 8px;
-      border-radius: 5px;
-      border: 1px solid var(--gray);
-      width: 200px;
+      padding: 10px 14px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border-strong);
+      width: 220px;
+      font-size: 14.5px;
+      font-family: var(--font-body);
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--emerald-500);
+      box-shadow: var(--ring);
     }
 
     .tracking-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-      align-items: stretch;
-      justify-content: center;
-      min-height: 60vh;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
       width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
     }
 
     .tracking-card {
-      min-height: unset;
-      max-height: unset;
-      height: auto;
-      max-width: 420px;
-      width: 100%;
-      margin: 0 auto 32px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      background: linear-gradient(135deg, #f9f9f9 60%, #e0f7fa 100%);
-      border-radius: 18px;
-      padding: 28px 22px 22px 22px;
-      box-shadow: 0 4px 18px rgba(44, 62, 80, 0.10);
-      transition: box-shadow 0.25s, transform 0.25s;
-      border: 1.5px solid #e0e0e0;
-      position: relative;
-      overflow: hidden;
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+      animation: fade-up 0.5s var(--ease) both;
     }
     .tracking-card:hover {
-      box-shadow: 0 8px 32px rgba(44, 62, 80, 0.16);
-      transform: translateY(-4px) scale(1.012);
-      border-color: #b3f0e0;
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
     }
     .tracking-card .item-image {
       width: 100%;
-      height: 220px;
+      height: 190px;
       object-fit: cover;
-      border-radius: 12px;
-      margin: 0 auto 18px;
+      border-radius: var(--r-md);
+      margin-bottom: 16px;
       display: block;
-      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
-      background: #f4f4f4;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
     }
     .tracking-card .item-details {
-      margin-bottom: 12px;
-      text-align: center;
+      margin-bottom: 4px;
+      text-align: left;
     }
     .tracking-card .item-type {
+      font-family: var(--font-display);
       font-weight: 700;
-      color: #178a5c;
-      margin-bottom: 0;
-      font-size: 1.25em;
-      letter-spacing: 0.5px;
-      text-shadow: 0 1px 0 #fff;
+      color: var(--text);
+      font-size: 16.5px;
+      letter-spacing: -0.01em;
+      text-transform: capitalize;
     }
+
     .tracking-card .status-timeline {
-      background: #f5f5f5;
-      border-radius: 10px;
-      padding: 16px 10px 10px 10px;
-      margin: 18px 0 10px 0;
-      box-shadow: 0 1px 4px rgba(44, 62, 80, 0.04);
+      margin: 16px 0 6px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 0;
     }
     .tracking-card .timeline-point {
-      background: #fff;
-      border-radius: 7px;
-      padding: 10px 12px;
-      box-shadow: 0 1px 3px rgba(44, 62, 80, 0.06);
-      font-size: 1em;
-      opacity: 0.85;
-      border-left: 4px solid #b3f0e0;
       position: relative;
-      transition: background 0.2s, border-color 0.2s;
+      padding: 8px 0 16px 30px;
+      font-size: 13.5px;
+      color: var(--text-3);
+      transition: color var(--dur) var(--ease);
     }
+
+    .tracking-card .timeline-point::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 12px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      z-index: 1;
+      transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+
+    .tracking-card .timeline-point::after {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 24px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tracking-card .timeline-point:last-child { padding-bottom: 6px; }
+    .tracking-card .timeline-point:last-child::after { display: none; }
+
     .tracking-card .timeline-point.active {
-      background: #b3f0e0;
-      border-left: 4px solid #2e7d32;
-      opacity: 1;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .tracking-card .timeline-point.active::before {
+      background: var(--emerald-500);
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 4px var(--emerald-100);
     }
     .tracking-card .timeline-date {
-      font-size: 0.98em;
-      color: #178a5c;
-      margin-bottom: 2px;
+      font-size: 12px;
+      color: var(--emerald-700);
       font-weight: 600;
+      margin-bottom: 1px;
     }
+    .tracking-card .timeline-point:not(.active) .timeline-date {
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
     .tracking-card .action-buttons {
       display: flex;
-      justify-content: center;
-      margin-top: 18px;
+      justify-content: stretch;
+      margin-top: 14px;
     }
     .tracking-card .action-button {
-      padding: 12px 32px;
-      border: none;
-      border-radius: 8px;
+      width: 100%;
+      padding: 11px 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
       cursor: pointer;
-      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
-      color: white;
-      font-size: 1.08em;
+      background: var(--surface);
+      color: var(--emerald-700);
+      font-size: 14px;
       font-weight: 600;
-      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
-      transition: background 0.2s, transform 0.2s;
-      letter-spacing: 0.5px;
+      font-family: var(--font-body);
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
     }
     .tracking-card .action-button:hover {
-      background: linear-gradient(90deg, #178a5c 60%, #40E0D0 100%);
-      transform: scale(1.04);
+      background: var(--emerald-50);
+      border-color: var(--emerald-500);
     }
 
     .notification {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--green);
+      bottom: 24px;
+      right: 24px;
+      top: auto;
+      background: var(--text);
       color: white;
-      padding: 15px 25px;
-      border-radius: 5px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      padding: 14px 22px;
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-lg);
       display: none;
       z-index: 1000;
+      font-size: 14px;
+      font-weight: 500;
     }
 
-    @media (max-width: 900px) {
-      .tracking-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-        max-width: 98vw;
-      }
-    }
-
-    .profile-box {
-      position: fixed;
-      top: 0;
-      left: 70px;
-      bottom: 0;
-      width: 320px;
-      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
-      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
-      border-radius: 0 32px 32px 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 24px 24px 24px;
-      z-index: 1000;
-      border-right: 2px solid #f1f1f1;
-      transform: translateX(-100%);
-      transition: transform 0.35s cubic-bezier(.4,0,.2,1), left 0.3s cubic-bezier(.4,0,.2,1);
-    }
-    .profile-box.active {
-      transform: translateX(0);
-    }
-    .profile-box .profile-avatar {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #40E0D0 60%, #2e7d32 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 10px rgba(44,62,80,0.10);
-    }
-    .profile-box .profile-avatar .material-icons {
-      font-size: 64px;
-      color: #fff;
-    }
-    .profile-box h3 {
-      margin: 0;
-      font-size: 1.35em;
-      font-weight: 700;
-      color: #178a5c;
-      text-align: center;
-      margin-bottom: 4px;
-    }
-    .profile-box .uid {
-      margin: 8px 0 0 0;
-      font-size: 1.05em;
-      color: #666;
-      text-align: center;
-      word-break: break-all;
-      font-weight: bold;
-      background: none;
-      border-radius: 0;
-      padding: 0;
-      box-shadow: none;
-      display: inline-block;
-    }
-    /* Indikator Poin */
-    .point-section {
-      margin: 28px 0 0 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .point-title {
-      font-size: 1.08em;
-      color: #2e7d32;
-      font-weight: 600;
-      margin-bottom: 8px;
-      letter-spacing: 0.5px;
-    }
-    .point-bar-outer {
-      width: 38px;
-      height: 160px;
-      background: #eee;
-      border-radius: 20px;
-      display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-      margin-bottom: 8px;
-      border: 1.5px solid #d0d0d0;
-    }
-    .point-bar-inner {
-      width: 100%;
-      border-radius: 20px 20px 18px 18px;
-      background: linear-gradient(to top, var(--light-green), var(--light-pink));
-      transition: height 0.5s;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .point-value {
-      font-size: 1.08em;
-      color: #388e3c;
-      font-weight: 600;
-      margin-top: 2px;
-      text-align: center;
-      letter-spacing: 0.5px;
-    }
-    /* Tambahan CSS untuk modal detail item */
     .modal-content {
-      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
-      border-radius: 22px;
-      box-shadow: 0 12px 40px rgba(44,62,80,0.18);
-      padding: 48px 38px 32px 38px;
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 40px 34px 30px;
       max-width: 420px;
       width: 90vw;
       text-align: left;
       position: relative;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      animation: fadeIn 0.25s;
-      border: 2.5px solid #2e7d32;
+      align-items: stretch;
+      animation: pop-in 0.3s var(--ease);
     }
     .modal-content h2 {
-      color: #2e7d32;
-      margin-bottom: 18px;
-      font-size: 1.5em;
-      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 18px;
+      font-size: 20px;
       text-align: center;
       width: 100%;
-      display: block;
-    }
-    .modal-content h2::before {
-      content: '';
-      display: none;
     }
     .modal-content button#closeDetailModalBtn {
       position: absolute;
-      top: 10px;
-      right: 18px;
+      top: 12px;
+      right: 14px;
       background: none;
       border: none;
-      font-size: 1.7em;
-      color: #2e7d32;
+      font-size: 1.5em;
+      line-height: 1;
+      color: var(--text-3);
       cursor: pointer;
-      transition: color 0.2s;
+      padding: 6px 10px;
+      border-radius: var(--r-sm);
+      transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
     }
     .modal-content button#closeDetailModalBtn:hover {
-      color: #d32f2f;
+      color: var(--text);
+      background: var(--surface-2);
     }
     .detail-row {
-      margin-bottom: 12px;
-      font-size: 1.13em;
-      border-bottom: 1px solid #e0e0e0;
-      padding-bottom: 6px;
+      margin-bottom: 0;
+      font-size: 14.5px;
+      color: var(--text-2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
       width: 100%;
     }
-    .modal-content .detail-row:last-child {
-      border-bottom: none;
-    }
+    .detail-row b { color: var(--text); font-weight: 600; }
+    .modal-content .detail-row:last-child { border-bottom: none; }
+
     @media (max-width: 700px) {
-      .empty-message {
-        padding: 14px 8vw;
-        font-size: 1.1em;
-      }
-      .modal-content {
-        padding: 24px 8vw 18px 8vw;
-      }
-    }
-    .empty-message {
-      position: fixed;
-      left: 50%;
-      bottom: 18vh;
-      transform: translateX(-50%);
-      color: #178a5c;
-      font-size: 1.3em;
-      background: rgba(255,255,255,0.85);
-      border-radius: 18px;
-      padding: 24px 38px;
-      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
-      z-index: 10;
-      text-align: center;
-      font-weight: 600;
+      .main-content { padding: 28px 16px 32px 86px; }
+      .tracking-grid { grid-template-columns: 1fr; }
+      .filter-select { width: 100%; }
     }
   </style>
 </head>
-<body>
+<body class="app">
   <nav class="sidebar" id="sidebar">
     <div class="logo-container">
-      <div class="hamburger" id="hamburger">
+      <div class="hamburger" id="hamburger" role="button" aria-label="Toggle menu" tabindex="0">
         <span></span>
         <span></span>
         <span></span>
       </div>
+      <span class="logo-text menu-text">Trash to Treasure</span>
     </div>
     <a href="home.html" class="menu-item">
       <i class="material-icons">home</i>
@@ -480,7 +279,7 @@
   </nav>
   <div class="profile-overlay" id="profileOverlay"></div>
   <div class="profile-box" id="profileBox">
-    <button id="closeProfileBtn" style="position:absolute;left:16px;top:16px;background:none;border:none;cursor:pointer;font-size:1.7em;color:#2e7d32;z-index:2;">
+    <button id="closeProfileBtn" aria-label="Close profile">
       <span class="material-icons">arrow_back</span>
     </button>
     <div class="profile-avatar">
@@ -489,7 +288,7 @@
     <h3 id="userName">Loading...</h3>
     <p id="userUid" class="uid"></p>
     <div class="point-section">
-      <div class="point-title">Your Point</div>
+      <div class="point-title">Your Points</div>
       <div class="point-bar-outer">
         <div class="point-bar-inner" id="pointBar" style="height:0%"></div>
       </div>
@@ -499,10 +298,11 @@
 
   <main class="main-content" id="mainContent">
     <div class="tracking-header">
-      <h1>Track Your Items Here!!!</h1>
-      <div class="tracking-filters" style="justify-content:center;">
+      <h1 class="page-title">Track your items</h1>
+      <p class="page-subtitle">Follow each item's journey from upload to its new life.</p>
+      <div class="tracking-filters">
         <select class="filter-select" id="typeFilter">
-          <option value="">Filter by Category</option>
+          <option value="">All categories</option>
           <option value="plastic">Plastic</option>
           <option value="metal">Metal</option>
           <option value="electronics">Electronics</option>
@@ -512,7 +312,6 @@
     </div>
 
     <div class="tracking-grid" id="trackingGrid">
-      <!-- Konten akan diisi lewat JS -->
     </div>
   </main>
 
@@ -520,8 +319,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const SUPABASE_URL = 'https://plflziwaxxstcbmcxgib.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_9iLpmFtpQbeKMAaTdUQhUw_NRxiyvkr';
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const sidebar = document.getElementById('sidebar');
@@ -598,20 +397,19 @@
 
       typeFilter.addEventListener('change', filterItems);
 
-      // Simulate timeline progression
       let currentStep = 1;
       setInterval(() => {
         if (currentStep < 4) {
-          document.getElementById(`step${currentStep}`).classList.remove('active');
+          document.getElementById(`step${currentStep}`)?.classList.remove('active');
           currentStep++;
-          document.getElementById(`step${currentStep}`).classList.add('active');
+          document.getElementById(`step${currentStep}`)?.classList.add('active');
         } else {
           currentStep = 1;
           document.querySelectorAll('.timeline-point').forEach((point, index) => {
             point.classList.toggle('active', index === 0);
           });
         }
-      }, 5000); // Change status every 5 seconds
+      }, 5000);
 
       loadTrackingItems();
     });
@@ -619,11 +417,10 @@
     let allTrackingItems = [];
     async function loadTrackingItems() {
       const grid = document.getElementById('trackingGrid');
-      grid.innerHTML = '<div style="text-align:center;width:100%;padding:40px 0;color:#888;font-size:1.2em;">Loading...</div>';
-      // Ambil user
+      grid.innerHTML = '<div class="empty-message">Loading your items...</div>';
       const { data: userData, error: userError } = await client.auth.getUser();
       if (userError || !userData.user) {
-        grid.innerHTML = '<div style="text-align:center;width:100%;padding:40px 0;color:#888;font-size:1.2em;">Please login first.</div>';
+        grid.innerHTML = '<div class="empty-message">Please login first.</div>';
         return;
       }
       const userId = userData.user.id;
@@ -634,14 +431,13 @@
         .eq('user_id', userId)
         .order('created_at', { ascending: false });
       if (error) {
-        grid.innerHTML = '<div style="text-align:center;width:100%;padding:40px 0;color:#d32f2f;font-size:1.2em;">failed to load data.</div>';
+        grid.innerHTML = '<div class="empty-message" style="color:#dc2626;">Failed to load data. Please try again.</div>';
         return;
       }
       if (!items || items.length === 0) {
-        grid.innerHTML = `<div class='empty-message'>No items found for this category.</div>`;
+        grid.innerHTML = `<div class='empty-message'>You haven't uploaded any items yet. Upload your first item to start tracking!</div>`;
         return;
       }
-      // Simpan semua item untuk filter
       allTrackingItems = items.filter(item => item.photo_url && item.photo_url.trim() !== '');
       renderTrackingGrid(allTrackingItems);
     }
@@ -710,12 +506,11 @@
       }, 3000);
     }
 
-    // Tambahkan modal detail item di bawah
     const detailModal = document.createElement('div');
     detailModal.id = 'itemDetailModal';
     detailModal.style.display = 'none';
     detailModal.innerHTML = `
-      <div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.35);z-index:3000;display:flex;align-items:center;justify-content:center;">
+      <div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(23,33,27,0.42);backdrop-filter:blur(4px);z-index:3000;display:flex;align-items:center;justify-content:center;">
         <div class="modal-content">
           <button id="closeDetailModalBtn">&times;</button>
           <h2>Item Detail</h2>
@@ -727,21 +522,15 @@
     window.showItemDetailModal = function(item) {
       document.getElementById('itemDetailModal').style.display = 'block';
       document.getElementById('itemDetailContent').innerHTML = `
-        <div class='detail-row'><b>Nama:</b> ${item.name}</div>
-        <div class='detail-row'><b>Deskripsi:</b> ${item.description}</div>
-        <div class='detail-row'><b>Lokasi:</b> ${item.location}</div>
-        <div class='detail-row'><b>Kategori:</b> ${item.category}</div>
+        <div class='detail-row'><b>Name:</b> ${item.name}</div>
+        <div class='detail-row'><b>Description:</b> ${item.description}</div>
+        <div class='detail-row'><b>Location:</b> ${item.location}</div>
+        <div class='detail-row'><b>Category:</b> ${item.category}</div>
       `;
       document.getElementById('closeDetailModalBtn').onclick = function() {
         document.getElementById('itemDetailModal').style.display = 'none';
       };
     };
-    async function logout() {
-      const { error } = await client.auth.signOut();
-      if (!error) {
-        window.location.href = 'login.html';
-      }
-    }
   </script>
 </body>
 </html>

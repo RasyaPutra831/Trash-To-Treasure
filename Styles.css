@@ -1,0 +1,260 @@
+/* ============================================================
+   Trash to Treasure — Design System
+   Shared across all pages. Tokens first, components second.
+   ============================================================ */
+
+:root {
+  /* Color tokens */
+  --emerald-50:  #ecfdf5;
+  --emerald-100: #d1fae5;
+  --emerald-500: #10b981;
+  --emerald-600: #059669;
+  --emerald-700: #047857;
+  --teal-400:    #2dd4bf;
+  --teal-500:    #14b8a6;
+
+  --bg:          #f7f9f8;   /* very light gray, faint green cast */
+  --surface:     #ffffff;
+  --surface-2:   #fbfcfb;
+  --border:      #e6ebe8;
+  --border-strong:#d5ddd8;
+
+  --text:        #17211b;   /* dark gray-green */
+  --text-2:      #55635b;   /* muted */
+  --text-3:      #8a968f;   /* faint */
+
+  --success:     #059669;
+  --error:       #dc2626;
+  --error-bg:    #fef2f2;
+
+  /* Elevation — soft, layered, never harsh */
+  --shadow-xs: 0 1px 2px rgba(23, 33, 27, 0.05);
+  --shadow-sm: 0 1px 3px rgba(23, 33, 27, 0.06), 0 4px 12px rgba(23, 33, 27, 0.04);
+  --shadow-md: 0 2px 6px rgba(23, 33, 27, 0.06), 0 12px 32px rgba(23, 33, 27, 0.08);
+  --shadow-lg: 0 4px 12px rgba(23, 33, 27, 0.07), 0 24px 60px rgba(23, 33, 27, 0.12);
+  --ring: 0 0 0 3px rgba(16, 185, 129, 0.22);
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-full: 999px;
+
+  /* Type */
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 220ms;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+p { color: var(--text-2); }
+
+a { color: var(--emerald-600); text-decoration: none; }
+a:hover { color: var(--emerald-700); }
+
+img { max-width: 100%; display: block; }
+
+::selection { background: var(--emerald-100); color: var(--emerald-700); }
+
+/* Visible keyboard focus, everywhere */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: var(--r-sm);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--r-md);
+  padding: 11px 22px;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease),
+              transform var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
+  user-select: none;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px) scale(0.99); }
+
+.btn-primary {
+  background: var(--emerald-600);
+  color: #fff;
+  box-shadow: var(--shadow-xs), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.btn-primary:hover { background: var(--emerald-700); box-shadow: var(--shadow-sm); }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+.btn-secondary:hover { border-color: var(--emerald-500); color: var(--emerald-700); background: var(--emerald-50); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-2);
+}
+.btn-ghost:hover { background: var(--emerald-50); color: var(--emerald-700); }
+
+.btn-block { width: 100%; }
+.btn-lg { padding: 14px 28px; font-size: 16px; border-radius: 14px; }
+
+/* ---------- Forms ---------- */
+.field { margin-bottom: 18px; }
+
+.field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: 0.01em;
+}
+
+.input, .field input, .field select, .field textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  padding: 11px 14px;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.field input::placeholder { color: var(--text-3); }
+
+.field input:hover:not(:disabled) { border-color: #b9c6bf; }
+
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--emerald-500);
+  box-shadow: var(--ring);
+}
+
+.field input:disabled {
+  background: var(--surface-2);
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+
+.field .hint { font-size: 12.5px; color: var(--text-3); margin-top: 5px; }
+
+.error {
+  color: var(--error);
+  font-size: 13px;
+  margin-top: 6px;
+  display: none;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-hover {
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+
+/* ---------- Status badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--r-full);
+  letter-spacing: 0.01em;
+}
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge-available  { background: var(--emerald-50); color: var(--emerald-700); }
+.badge-processing { background: #fffbeb; color: #b45309; }
+.badge-sold       { background: #eff6ff; color: #1d4ed8; }
+.badge-completed  { background: #f1f5f9; color: #475569; }
+
+/* ---------- Toast notification ---------- */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  max-width: min(360px, calc(100vw - 40px));
+  padding: 14px 18px;
+  background: var(--text);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  display: none;
+  animation: toast-in 0.4s var(--ease);
+}
+@keyframes toast-in {
+  from { transform: translateY(-12px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------- Motion utilities ---------- */
+.fade-up { animation: fade-up 0.6s var(--ease) both; }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.delay-1 { animation-delay: 80ms; }
+.delay-2 { animation-delay: 160ms; }
+.delay-3 { animation-delay: 240ms; }
+.delay-4 { animation-delay: 320ms; }
+.delay-5 { animation-delay: 400ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -3,347 +3,151 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dashboard - Trash to Treasure</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <title>Dashboard — Trash to Treasure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="app.css"/>
   <style>
-    :root {
-      --green: #2e7d32;
-      --yellow: #ffd700;
-      --gray: #cccccc;
-      --light-green: #b3f0e0;
-      --light-pink: #f7d1dc;
-      --bg: #f9f9f9;
-      --purple: #035f17;
-    }
-
     body {
       margin: 0;
-      font-family: 'Poppins', sans-serif;
       display: flex;
-      height: 100vh;
-      background: linear-gradient(to right, var(--light-green), var(--light-pink));
-    }
-
-    .sidebar {
-      background: linear-gradient(to bottom, #40E0D0, #FF69B4);
-      color: white;
-      height: 100vh;
-      position: fixed;
-      left: 0;
-      top: 0;
-      transition: width 0.3s cubic-bezier(.4,0,.2,1);
-      box-shadow: 4px 0 24px rgba(0,0,0,0.13);
-      z-index: 1100;
-      width: 70px;
-      overflow: hidden;
-    }
-
-    .sidebar.expanded {
-      width: 250px;
-    }
-
-    .logo-container {
-      padding: 20px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo-text {
-      font-size: 16px;
-      font-weight: 600;
-      color: white;
-    }
-
-    .hamburger {
-      cursor: pointer;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: transform 0.3s ease;
-    }
-
-    .hamburger span {
-      display: block;
-      width: 25px;
-      height: 3px;
-      background: white;
-      border-radius: 3px;
-      transition: 0.3s;
-    }
-
-    .sidebar.expanded .hamburger span:first-child {
-      transform: rotate(45deg) translate(5px, 5px);
-    }
-
-    .sidebar.expanded .hamburger span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .sidebar.expanded .hamburger span:last-child {
-      transform: rotate(-45deg) translate(5px, -5px);
-    }
-
-    .menu-item {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      cursor: pointer;
-      transition: 0.2s;
-      color: rgb(255, 255, 255);
-      text-decoration: none;
-    }
-
-    .menu-item:hover {
-      background: rgba(255,255,255,0.1);
-    }
-
-    .menu-item.active {
-      background: rgba(255,255,255,0.2);
-    }
-
-    .menu-item i {
-      display: inline-block;
-      font-size: 24px;
-      margin-right: 15px;
-    }
-
-    .menu-text {
-      display: none;
-    }
-
-    .sidebar.expanded .menu-text {
-      display: inline;
+      min-height: 100vh;
+      background: var(--bg);
     }
 
     .main-content {
-      padding: 40px 20px 20px 90px;
+      padding: 44px 32px 40px 102px;
       flex-grow: 1;
       margin: 0 auto;
       box-sizing: border-box;
-      transition: none;
       width: 100%;
-    }
-
-    .main-content.sidebar-expanded {
-      /* Hapus margin-left yang bergeser */
+      max-width: 1100px;
     }
 
     .welcome-section {
-      text-align: center;
-      padding: 40px 20px;
-      background: rgb(255, 255, 255);
-      border-radius: 10px;
-      margin-bottom: 30px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-sm);
+      padding: 40px 44px;
+      margin-bottom: 26px;
+      animation: fade-up 0.5s var(--ease) both;
     }
-
+    .welcome-section::after {
+      content: "";
+      position: absolute;
+      top: -120px; right: -80px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.14), transparent 65%);
+      pointer-events: none;
+    }
     .welcome-section h1 {
-      color: var(--purple);
-      margin-bottom: 10px;
+      font-size: clamp(24px, 3vw, 32px);
+      margin: 0 0 10px;
     }
-
     .welcome-section p {
-      color: #666;
-      font-size: 1.1em;
-      line-height: 1.6;
+      margin: 0 0 6px;
+      max-width: 60ch;
+      font-size: 15px;
     }
 
     .features-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
+      gap: 18px;
       margin-bottom: 20px;
       transition: opacity 0.3s ease;
     }
-
-    .features-grid.hidden {
-      display: none;
-    }
+    .features-grid.hidden { display: none; }
 
     .feature-card {
-      background: rgb(255, 255, 255);
-      padding: 20px;
-      border-radius: 10px;
-      text-align: center;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      transition: transform 0.2s;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 26px 26px 24px;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+      animation: fade-up 0.5s var(--ease) both;
     }
+    .feature-card:nth-child(2) { animation-delay: 70ms; }
+    .feature-card:nth-child(3) { animation-delay: 140ms; }
+    .feature-card:nth-child(4) { animation-delay: 210ms; }
 
     .feature-card:hover {
-      transform: translateY(-5px);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
     }
 
     .feature-card i {
-      font-size: 48px;
-      color: var(--purple);
-      margin-bottom: 15px;
+      font-size: 24px;
+      color: var(--emerald-600);
+      background: var(--emerald-50);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 16px;
+      transition: transform var(--dur) var(--ease);
     }
+    .feature-card:hover i { transform: scale(1.08) rotate(-4deg); }
 
     .feature-card h3 {
-      color: var(--purple);
-      margin-bottom: 10px;
+      margin: 0 0 8px;
+      font-size: 16.5px;
     }
-
     .feature-card p {
-      color: #666;
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-2);
+    }
+    .feature-card .go {
+      margin-top: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--emerald-600);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .account-content, .settings-content {
       display: none;
       text-align: center;
-      padding: 40px 20px;
-      background: white;
-      border-radius: 10px;
-      margin-bottom: 30px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding: 40px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 26px;
     }
+    .account-content h2, .settings-content h2 { margin: 0 0 8px; font-size: 20px; }
+    .account-content p, .settings-content p { margin: 0; }
 
-    .profile-box {
-      position: fixed;
-      top: 0;
-      left: 70px;
-      bottom: 0;
-      width: 320px;
-      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
-      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
-      border-radius: 0 32px 32px 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 24px 24px 24px;
-      z-index: 1000;
-      border-right: 2px solid #f1f1f1;
-      transform: translateX(-100%);
-      transition: transform 0.35s cubic-bezier(.4,0,.2,1), left 0.3s cubic-bezier(.4,0,.2,1);
-    }
-
-    .profile-box.active {
-      transform: translateX(0);
-    }
-
-    .profile-box .profile-avatar {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #40E0D0 60%, #2e7d32 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 10px rgba(44,62,80,0.10);
-    }
-
-    .profile-box .profile-avatar .material-icons {
-      font-size: 64px;
-      color: #fff;
-    }
-
-    .profile-box h3 {
-      margin: 0;
-      font-size: 1.35em;
-      font-weight: 700;
-      color: #178a5c;
-      text-align: center;
-      margin-bottom: 4px;
-    }
-
-    .profile-box .uid {
-      margin: 8px 0 0 0;
-      font-size: 1.05em;
-      color: #666;
-      text-align: center;
-      word-break: break-all;
-      font-weight: bold;
-      background: none;
-      border-radius: 0;
-      padding: 0;
-      box-shadow: none;
-      display: inline-block;
-    }
-
-    .profile-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0,0,0,0.3);
-      z-index: 1000;
-      opacity: 0;
-      transition: opacity 0.3s ease-in-out;
-    }
-
-    .profile-overlay.active {
-      display: block;
-      opacity: 1;
-    }
-
-    /* Indikator Poin */
-    .point-section {
-      margin: 28px 0 0 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .point-title {
-      font-size: 1.08em;
-      color: #2e7d32;
-      font-weight: 600;
-      margin-bottom: 8px;
-      letter-spacing: 0.5px;
-    }
-    .point-bar-outer {
-      width: 38px;
-      height: 160px;
-      background: #eee;
-      border-radius: 20px;
-      display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-      margin-bottom: 8px;
-      border: 1.5px solid #d0d0d0;
-    }
-    .point-bar-inner {
-      width: 100%;
-      border-radius: 20px 20px 18px 18px;
-      background: linear-gradient(to top, var(--light-green), var(--light-pink));
-      transition: height 0.5s;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .point-value {
-      font-size: 1.08em;
-      color: #388e3c;
-      font-weight: 600;
-      margin-top: 2px;
-      text-align: center;
-      letter-spacing: 0.5px;
-    }
-
-    .sidebar .menu-item,
-    .sidebar .logo-container {
-      opacity: 1 !important;
-      transition: none;
+    @media (max-width: 820px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .main-content { padding: 28px 16px 28px 86px; }
+      .welcome-section { padding: 28px 24px; }
     }
   </style>
 </head>
-<body>
+<body class="app">
   <nav class="sidebar" id="sidebar">
     <div class="logo-container">
-      <div class="hamburger" id="hamburger">
+      <div class="hamburger" id="hamburger" role="button" aria-label="Toggle menu" tabindex="0">
         <span></span>
         <span></span>
         <span></span>
       </div>
+      <span class="logo-text menu-text">Trash to Treasure</span>
     </div>
     <a href="home.html" class="menu-item active">
       <i class="material-icons">home</i>
@@ -360,7 +164,7 @@
   </nav>
   <div class="profile-overlay" id="profileOverlay"></div>
   <div class="profile-box" id="profileBox">
-    <button id="closeProfileBtn" style="position:absolute;left:16px;top:16px;background:none;border:none;cursor:pointer;font-size:1.7em;color:#2e7d32;z-index:2;">
+    <button id="closeProfileBtn" aria-label="Close profile">
       <span class="material-icons">arrow_back</span>
     </button>
     <div class="profile-avatar">
@@ -369,7 +173,7 @@
     <h3 id="userName">Loading...</h3>
     <p id="userUid" class="uid"></p>
     <div class="point-section">
-      <div class="point-title">Your Point</div>
+      <div class="point-title">Your Points</div>
       <div class="point-bar-outer">
         <div class="point-bar-inner" id="pointBar" style="height:0%"></div>
       </div>
@@ -386,27 +190,31 @@
 
     <div class="features-grid" id="features-grid">
       <div class="feature-card" onclick="window.location.href='upload.html'">
-        <i class="material-icons">history</i>
+        <i class="material-icons">upload</i>
         <h3>Upload Items</h3>
-        <p>Ready to make a difference? Start by uploading your used items and giving them a new purpose</p>
+        <p>Ready to make a difference? Start by uploading your used items and giving them a new purpose.</p>
+        <span class="go">Upload an item <span class="material-icons" style="font-size:15px;background:none;padding:0;margin:0;">arrow_forward</span></span>
       </div>
 
       <div class="feature-card" onclick="window.location.href='tracking.html'">
         <i class="material-icons">local_shipping</i>
         <h3>Track Items</h3>
-        <p>Your trash is on a journey. Watch it transform into something meaningful</p>
+        <p>Your trash is on a journey. Watch it transform into something meaningful.</p>
+        <span class="go">Track my items <span class="material-icons" style="font-size:15px;background:none;padding:0;margin:0;">arrow_forward</span></span>
       </div>
-      
+
       <div class="feature-card" onclick="window.location.href='buy.html'">
-        <i class="material-icons">redeem</i>
+        <i class="material-icons">shopping_bag</i>
         <h3>Buy Recycled Products</h3>
-        <p>Give waste a second life. Explore unique products made with care for the planet</p>
+        <p>Give waste a second life. Explore unique products made with care for the planet.</p>
+        <span class="go">Browse products <span class="material-icons" style="font-size:15px;background:none;padding:0;margin:0;">arrow_forward</span></span>
       </div>
-      
+
       <div class="feature-card" onclick="window.location.href='statusinfo.html'">
         <i class="material-icons">eco</i>
         <h3>Status Items</h3>
-        <p>See where your items are and how close they are to becoming something new</p>
+        <p>See where your items are and how close they are to becoming something new.</p>
+        <span class="go">Check status <span class="material-icons" style="font-size:15px;background:none;padding:0;margin:0;">arrow_forward</span></span>
       </div>
     </div>
 
@@ -423,8 +231,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const SUPABASE_URL = 'https://plflziwaxxstcbmcxgib.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_9iLpmFtpQbeKMAaTdUQhUw_NRxiyvkr';
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const sidebar = document.getElementById('sidebar');

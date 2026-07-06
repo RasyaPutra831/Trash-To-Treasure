@@ -3,187 +3,278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Trash to Treasure - Login</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <title>Trash to Treasure — Sign in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
   <style>
-    * {
-      box-sizing: border-box;
+    body {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
     }
 
-    body {
-      margin: 0;
-      font-family: 'Poppins', sans-serif;
-      background: linear-gradient(to right, #b3f0e0, #f7d1dc);
+    .auth-brand {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 90% at 10% 0%, rgba(45, 212, 191, 0.35), transparent 55%),
+        linear-gradient(160deg, var(--emerald-700), var(--emerald-600) 55%, var(--teal-500));
+      color: #fff;
+      padding: 48px 44px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .auth-brand::after {
+      content: "";
+      position: absolute;
+      right: -140px; bottom: -140px;
+      width: 380px; height: 380px;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .auth-brand::before {
+      content: "";
+      position: absolute;
+      right: -90px; bottom: -90px;
+      width: 280px; height: 280px;
+      border: 1.5px dashed rgba(255,255,255,0.14);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .auth-brand .brand {
+      display: flex;
       align-items: center;
-      min-height: 100vh;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 17px;
+      color: #fff;
+    }
+    .brand-mark {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      display: grid; place-items: center;
+      backdrop-filter: blur(4px);
+    }
+    .brand-mark svg { width: 17px; height: 17px; color: #fff; }
+
+    .auth-brand h2 {
+      color: #fff;
+      font-size: clamp(26px, 2.6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      max-width: 14ch;
+      margin-bottom: 14px;
+    }
+    .auth-brand p {
+      color: rgba(255,255,255,0.82);
+      font-size: 15px;
+      max-width: 38ch;
+    }
+
+    .auth-brand .stats {
+      display: flex;
+      gap: 28px;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-brand .stat b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .auth-brand .stat span { font-size: 12.5px; color: rgba(255,255,255,0.72); }
+
+    .auth-main {
+      display: grid;
+      place-items: center;
+      padding: 40px 24px;
     }
 
     .container {
-      background-color: #fff;
-      padding: 2rem;
-      border-radius: 20px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-md);
+      padding: 36px 34px;
+      animation: fade-up 0.5s var(--ease) both;
     }
 
-    h2 {
+    .container h2 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+    .form-intro {
+      font-size: 14px;
+      margin-bottom: 26px;
+    }
+
+    .choice-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+
+    .switch-link {
       text-align: center;
-      color: #2e7d32;
+      font-size: 13.5px;
+      color: var(--text-2);
+      margin-top: 20px;
+    }
+    .switch-link a { font-weight: 600; cursor: pointer; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
     }
 
-    .form-group {
-      margin-bottom: 15px;
-    }
-
-    label {
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
       display: block;
-      margin-bottom: 5px;
+      font-size: 13.5px;
       font-weight: 600;
+      margin-bottom: 6px;
     }
-
-    input {
+    .form-group input {
       width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #ccc;
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      padding: 11px 14px;
+      transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .form-group input:hover:not(:disabled) { border-color: #b9c6bf; }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--emerald-500);
+      box-shadow: var(--ring);
+    }
+    .form-group input:disabled {
+      background: var(--surface-2);
+      color: var(--text-3);
+      cursor: not-allowed;
     }
 
-    input[disabled] {
-      background-color: #f1f1f1;
-      color: #888;
-    }
-
-    button {
-      width: 100%;
-      padding: 10px;
-      background-color: #2e7d32;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background-color: #256428;
-    }
-
-    .error {
-      color: red;
-      font-size: 0.85em;
-      display: none;
-      margin-top: 5px;
-    }
-
-    .notification {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      padding: 15px 25px;
-      background: #2e7d32;
-      color: white;
-      border-radius: 5px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      z-index: 1000;
-      display: none;
-      animation: slideIn 0.5s ease-out;
-    }
-    @keyframes slideIn {
-      from { transform: translateX(100%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    @media (max-width: 500px) {
-      .container {
-        padding: 1rem;
-        border-radius: 15px;
-      }
-
-      input, button {
-        font-size: 1rem;
-      }
+    @media (max-width: 860px) {
+      body { grid-template-columns: 1fr; }
+      .auth-brand { display: none; }
+      .auth-main { padding: 28px 16px; align-items: start; padding-top: 48px; }
+      .container { padding: 28px 22px; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Form pilihan awal -->
-    <div id="choiceForm">
-      <h2>Welcome</h2>
-      <p style="text-align:center;">Do you already have an account?</p>
-      <button onclick="showSignIn()">Yes, Sign In</button>
-      <br><br>
-      <button onclick="showSignUp()">No, Sign Up</button>
+
+  <aside class="auth-brand" aria-hidden="true">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></svg>
+      </span>
+      Trash to Treasure
+    </a>
+    <div>
+      <h2>Every item deserves a second life.</h2>
+      <p>Upload what you no longer need, earn points, and help build a circular economy — one item at a time.</p>
     </div>
-
-    <!-- Form Sign In -->
-    <div id="signInForm" style="display: none;">
-      <h2>Sign In</h2>
-      <div class="form-group">
-        <label for="signinEmail">Email</label>
-        <input type="email" id="signinEmail" required />
-      </div>
-      <div class="form-group">
-        <label for="signinPassword">Password</label>
-        <input type="password" id="signinPassword" required />
-      </div>
-      <button type="submit" onclick="login()">Login</button>
+    <div class="stats">
+      <div class="stat"><b>Upload</b><span>Post items in a minute</span></div>
+      <div class="stat"><b>Track</b><span>Follow every step</span></div>
+      <div class="stat"><b>Earn</b><span>Points for each donation</span></div>
     </div>
+  </aside>
 
-    <!-- Form Sign Up -->
-    <div id="signUpForm" style="display: none;">
-      <h2>Sign Up</h2>
-      <div class="form-group">
-        <label for="signupName">Full Name</label>
-        <input type="text" id="signupName" required />
+  <main class="auth-main">
+    <div class="container">
+      <div id="choiceForm">
+        <h2>Welcome</h2>
+        <p class="form-intro">Do you already have an account?</p>
+        <div class="choice-actions">
+          <button class="btn btn-primary btn-block btn-lg" onclick="showSignIn()">Yes, sign in</button>
+          <button class="btn btn-secondary btn-block btn-lg" onclick="showSignUp()">No, create an account</button>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="signupEmail">Email</label>
-        <input type="email" id="signupEmail" required />
+      <div id="signInForm" style="display: none;">
+        <h2>Sign in</h2>
+        <p class="form-intro">Welcome back — good to see you again.</p>
+        <div class="form-group">
+          <label for="signinEmail">Email</label>
+          <input type="email" id="signinEmail" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label for="signinPassword">Password</label>
+          <input type="password" id="signinPassword" placeholder="Your password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" onclick="login()">Sign in</button>
+        <p class="switch-link">New here? <a onclick="showSignUp()">Create an account</a></p>
       </div>
 
-      <div class="form-group">
-        <label for="signupDOB">Date of Birth</label>
-        <input type="date" id="signupDOB" required />
-      </div>
+      <div id="signUpForm" style="display: none;">
+        <h2>Create your account</h2>
+        <p class="form-intro">Start giving your items a second life.</p>
 
-      <div class="form-group">
-        <label for="signupLocation">Location</label>
-        <input type="text" id="signupLocation" required />
-      </div>
+        <div class="form-group">
+          <label for="signupName">Full name</label>
+          <input type="text" id="signupName" placeholder="Your full name" autocomplete="name" required />
+        </div>
 
-      <div class="form-group">
-        <label for="signupCountry">Country</label>
-        <input type="text" id="signupCountry" value="Indonesia" disabled />
-      </div>
+        <div class="form-group">
+          <label for="signupEmail">Email</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" required />
+        </div>
 
-      <div class="form-group">
-        <label for="signupPassword">Create Password</label>
-        <input type="password" id="signupPassword" required />
-      </div>
+        <div class="field-row">
+          <div class="form-group">
+            <label for="signupDOB">Date of birth</label>
+            <input type="date" id="signupDOB" required />
+          </div>
 
-      <div class="form-group">
-        <label for="signupConfirmPassword">Confirm Password</label>
-        <input type="password" id="signupConfirmPassword" required />
-        <div id="passwordError" class="error">Passwords do not match</div>
-      </div>
+          <div class="form-group">
+            <label for="signupLocation">Location</label>
+            <input type="text" id="signupLocation" placeholder="City" required />
+          </div>
+        </div>
 
-      <button type="button" onclick="submitSignUp()">Done</button>
+        <div class="form-group">
+          <label for="signupCountry">Country</label>
+          <input type="text" id="signupCountry" value="Indonesia" disabled />
+        </div>
+
+        <div class="form-group">
+          <label for="signupPassword">Create password</label>
+          <input type="password" id="signupPassword" placeholder="At least 6 characters" autocomplete="new-password" required />
+        </div>
+
+        <div class="form-group">
+          <label for="signupConfirmPassword">Confirm password</label>
+          <input type="password" id="signupConfirmPassword" placeholder="Repeat your password" autocomplete="new-password" required />
+          <div id="passwordError" class="error">Passwords do not match</div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block btn-lg" onclick="submitSignUp()">Create account</button>
+        <p class="switch-link">Already have an account? <a onclick="showSignIn()">Sign in</a></p>
+      </div>
     </div>
-  </div>
+  </main>
+
   <div id="notification" class="notification"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const SUPABASE_URL = 'https://plflziwaxxstcbmcxgib.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_9iLpmFtpQbeKMAaTdUQhUw_NRxiyvkr';
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Check URL hash on page load
     window.onload = function() {
       if (window.location.hash === '#signin') {
         showSignIn();
@@ -192,11 +283,13 @@
 
     window.showSignUp = function () {
       document.getElementById("choiceForm").style.display = "none";
+      document.getElementById("signInForm").style.display = "none";
       document.getElementById("signUpForm").style.display = "block";
     };
 
     window.showSignIn = function () {
       document.getElementById("choiceForm").style.display = "none";
+      document.getElementById("signUpForm").style.display = "none";
       document.getElementById("signInForm").style.display = "block";
     };
 
@@ -220,7 +313,6 @@
         document.getElementById("passwordError").style.display = "none";
       }
 
-      // Sign up Supabase
       const { data, error } = await client.auth.signUp({
         email,
         password,
@@ -236,6 +328,23 @@
       if (error) {
         showNotification("Sign up failed: " + error.message, true);
       } else {
+        const user = data.user;
+
+        const { error: insertUserError } = await client
+          .from("users")
+          .insert([{
+            id: user.id,
+            name: name,
+            email: email,
+            points: 0
+          }]);
+
+        if (insertUserError) {
+          console.error(insertUserError);
+          showNotification("Failed to save user profile.", true);
+          return;
+        }
+
         showNotification("Sign up successful! Please sign in.");
         document.getElementById("signUpForm").style.display = "none";
         document.getElementById("signInForm").style.display = "block";
@@ -265,7 +374,7 @@
     function showNotification(message, isError = false) {
       const notification = document.getElementById("notification");
       notification.textContent = message;
-      notification.style.backgroundColor = isError ? '#d32f2f' : '#2e7d32';
+      notification.style.backgroundColor = isError ? '#dc2626' : '#059669';
       notification.style.display = "block";
       setTimeout(() => {
         notification.style.display = "none";

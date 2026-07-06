@@ -3,621 +3,296 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Upload Item - Trash to Treasure</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <title>Upload Item — Trash to Treasure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="app.css"/>
   <style>
-    :root {
-      --green: #2e7d32;
-      --yellow: #ffd700;
-      --gray: #cccccc;
-      --light-green: #b3f0e0;
-      --light-pink: #f7d1dc;
-      --bg: #f9f9f9;
-      --purple: #035f17;
-    }
-
     body {
       margin: 0;
-      font-family: 'Poppins', sans-serif;
       display: flex;
       min-height: 100vh;
-      background: linear-gradient(to right, var(--light-green), var(--light-pink));
-    }
-
-    .sidebar {
-      background: linear-gradient(to bottom, #40E0D0, #FF69B4);
-      color: white;
-      height: 100vh;
-      position: fixed;
-      left: 0;
-      top: 0;
-      transition: width 0.3s cubic-bezier(.4,0,.2,1);
-      box-shadow: 4px 0 24px rgba(0,0,0,0.13);
-      z-index: 1100;
-      width: 70px;
-      overflow: hidden;
-    }
-
-    .sidebar.expanded {
-      width: 250px;
-    }
-
-    .logo-container {
-      padding: 20px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo-text {
-      font-size: 16px;
-      font-weight: 600;
-      color: white;
-    }
-
-    .hamburger {
-      cursor: pointer;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: transform 0.3s ease;
-    }
-
-    .hamburger span {
-      display: block;
-      width: 25px;
-      height: 3px;
-      background: white;
-      border-radius: 3px;
-      transition: 0.3s;
-    }
-
-    .sidebar.expanded .hamburger span:first-child {
-      transform: rotate(45deg) translate(5px, 5px);
-    }
-
-    .sidebar.expanded .hamburger span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .sidebar.expanded .hamburger span:last-child {
-      transform: rotate(-45deg) translate(5px, -5px);
-    }
-
-    .menu-item {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      cursor: pointer;
-      transition: 0.2s;
-      color: white;
-      text-decoration: none;
-      font-size: 18px;
-    }
-
-    .menu-item i {
-      display: inline-block;
-      font-size: 24px;
-      margin-right: 15px;
-    }
-
-    .menu-text {
-      display: none;
-    }
-
-    .sidebar.expanded .menu-text {
-      display: inline;
-    }
-
-    .sidebar .menu-item,
-    .sidebar .logo-container {
-      opacity: 1 !important;
-      transition: none;
+      background: var(--bg);
     }
 
     .main-content {
-      padding: 40px 20px 20px 32px;
+      padding: 44px 32px 48px 102px;
       flex-grow: 1;
-      max-width: 900px;
+      max-width: 1060px;
       margin: 0 auto;
       box-sizing: border-box;
-      transition: none;
-    }
-
-    .main-content.sidebar-expanded {
-    }
-
-    .profile-box {
-      position: fixed;
-      top: 0;
-      left: 70px;
-      bottom: 0;
-      width: 320px;
-      background: linear-gradient(135deg, #e0f7fa 60%, #f7d1dc 100%);
-      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
-      border-radius: 0 32px 32px 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 24px 24px 24px;
-      z-index: 1000;
-      border-right: 2px solid #f1f1f1;
-      transform: translateX(-100%);
-      transition: transform 0.35s cubic-bezier(.4,0,.2,1), left 0.3s cubic-bezier(.4,0,.2,1);
-    }
-
-    .profile-box.active {
-      transform: translateX(0);
-    }
-
-    .profile-box .profile-avatar {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #40E0D0 60%, #2e7d32 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 10px rgba(44,62,80,0.10);
-    }
-
-    .profile-box .profile-avatar .material-icons {
-      font-size: 64px;
-      color: #fff;
-    }
-
-    .profile-box h3 {
-      margin: 0;
-      font-size: 1.35em;
-      font-weight: 700;
-      color: #178a5c;
-      text-align: center;
-      margin-bottom: 4px;
-    }
-
-    .profile-box .uid {
-      margin: 8px 0 0 0;
-      font-size: 1.05em;
-      color: #666;
-      text-align: center;
-      word-break: break-all;
-      font-weight: bold;
-      background: none;
-      border-radius: 0;
-      padding: 0;
-      box-shadow: none;
-      display: inline-block;
-    }
-
-    /* Indikator Poin */
-    .point-section {
-      margin: 28px 0 0 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .point-title {
-      font-size: 1.08em;
-      color: #2e7d32;
-      font-weight: 600;
-      margin-bottom: 8px;
-      letter-spacing: 0.5px;
-    }
-    .point-bar-outer {
-      width: 38px;
-      height: 160px;
-      background: #eee;
-      border-radius: 20px;
-      display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-      margin-bottom: 8px;
-      border: 1.5px solid #d0d0d0;
-    }
-    .point-bar-inner {
       width: 100%;
-      border-radius: 20px 20px 18px 18px;
-      background: linear-gradient(to top, var(--light-green), var(--light-pink));
-      transition: height 0.5s;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .point-value {
-      font-size: 1.08em;
-      color: #388e3c;
-      font-weight: 600;
-      margin-top: 2px;
-      text-align: center;
-      letter-spacing: 0.5px;
-    }
-
-    .profile-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0,0,0,0.3);
-      z-index: 1000;
-      opacity: 0;
-      transition: opacity 0.3s ease-in-out;
-    }
-
-    .profile-overlay.active {
-      display: block;
-      opacity: 1;
     }
 
     .welcome-text {
-      font-size: 1.5em;
-      font-weight: 700;
-      color: #2e7d32;
-      margin-bottom: 30px;
-      width: 100%;
-      text-align: left;
-      letter-spacing: 1px;
-      margin-left: 40px;
-    }
-    .form-container {
-      max-width: 700px;
-      margin: 0 auto;
-      background-color: #f9f9f9;
-      border-radius: 15px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      padding: 40px;
-      width: 100%;
-      margin-left: 40px;
-    }
-    h2 {
-      color: #2e7d32;
-    }
-    form {
-      background: white;
-      padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-    .form-group {
-      margin-bottom: 15px;
-    }
-    label {
-      font-weight: 600;
-      display: block;
-      margin-bottom: 5px;
-    }
-    input, textarea, select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 10px;
-    }
-    button[type="submit"] {
-      background-color: #2e7d32;
-      color: white;
-      padding: 10px 20px;
-      border: none;
-      border-radius: 10px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    button[type="submit"]:hover {
-      background-color: #256428;
-    }
-    @media (max-width: 900px) {
-      .profile-box {
-        position: static;
-        margin: 20px auto 0 auto;
-        border-radius: 20px;
-        width: 90vw;
-      }
-      .main-content {
-        margin-left: 0;
-        padding: 20px;
-      }
-      .sidebar {
-        width: 70px;
-      }
-      .form-container {
-        margin-left: 0;
-      }
-      .welcome-text {
-        margin-left: 0;
-      }
-    }
-    @media (max-width: 1100px) {
-      .main-content {
-        max-width: 100vw;
-        padding-left: 16px;
-        padding-right: 16px;
-      }
-    }
-    .notification {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      padding: 15px 25px;
-      background: #2e7d32;
-      color: white;
-      border-radius: 5px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      z-index: 1000;
-      display: none;
-      animation: slideIn 0.5s ease-out;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.6vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 24px;
+      animation: fade-up 0.5s var(--ease) both;
     }
 
-    @keyframes slideIn {
-      from {
-        transform: translateX(100%);
-        opacity: 0;
-      }
-      to {
-        transform: translateX(0);
-        opacity: 1;
-      }
+    .upload-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 22px;
+      align-items: start;
     }
 
-    /* Tambahan agar profile box muncul di sebelah kanan sidebar saat expanded */
-    .sidebar.expanded ~ .profile-box {
-      left: 250px;
+    .upload-tips {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      border-radius: var(--r-lg);
+      padding: 22px 22px 18px;
+      color: var(--emerald-700);
+      font-size: 13.5px;
+      position: sticky;
+      top: 24px;
+      animation: fade-up 0.5s var(--ease) 120ms both;
     }
-
-    /* Tambahan desain modern untuk upload */
-    .upload-section {
+    .upload-tips h4 {
+      margin: 0 0 10px;
+      color: var(--emerald-700);
+      font-size: 14px;
       display: flex;
-      gap: 40px;
-      align-items: flex-start;
-      justify-content: center;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
     }
+    .upload-tips ul { padding-left: 18px; margin: 0; }
+    .upload-tips li { margin-bottom: 7px; line-height: 1.5; }
+    .upload-section { animation: fade-up 0.5s var(--ease) 60ms both; }
     .upload-card {
-      background: #fff;
-      border-radius: 22px;
-      box-shadow: 0 8px 32px rgba(44,62,80,0.13);
-      padding: 56px 56px 38px 56px;
-      max-width: 750px;
-      width: 100%;
-      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-sm);
+      padding: 36px 38px 34px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      position: relative;
-      transition: box-shadow 0.2s;
+      align-items: stretch;
     }
-    .upload-card:hover {
-      box-shadow: 0 12px 40px rgba(44,62,80,0.18);
-    }
+
     .upload-icon {
-      font-size: 3.5em;
-      color: #40E0D0;
-      margin-bottom: 10px;
+      font-size: 26px !important;
+      color: var(--emerald-600);
+      background: var(--emerald-50);
+      border-radius: 14px;
+      padding: 12px;
+      align-self: flex-start;
+      margin-bottom: 14px;
     }
     .upload-title {
-      font-size: 1.5em;
+      font-family: var(--font-display);
+      font-size: 20px;
       font-weight: 700;
-      color: #178a5c;
-      margin-bottom: 18px;
-      text-align: center;
-    }
-    .upload-card form {
-      background: linear-gradient(135deg, #e0f7f4 80%, #f7d1dc 100%);
-      border-radius: 18px;
-      box-shadow: 0 2px 10px rgba(44,62,80,0.06);
-      padding: 24px 0 18px 0;
-      width: 100%;
-      max-width: 600px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: none;
-      box-shadow: none;
-      padding: 0;
-    }
-    .upload-form-group {
-      width: 100%;
-      margin-bottom: 18px;
-      max-width: 600px;
-    }
-    .upload-form-group label {
-      font-size: 0.98em;
-      font-weight: 600;
-      color: #178a5c;
+      letter-spacing: -0.01em;
+      color: var(--text);
       margin-bottom: 4px;
+    }
+    .upload-subtitle {
+      font-size: 13.5px;
+      color: var(--text-2);
+      margin-bottom: 24px;
+    }
+
+    .upload-card form { display: flex; flex-direction: column; }
+
+    .upload-form-group { margin-bottom: 18px; }
+    .upload-form-group label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
       display: block;
     }
     .upload-form-group input,
     .upload-form-group textarea,
     .upload-form-group select {
       width: 100%;
+      box-sizing: border-box;
       padding: 11px 14px;
-      border: 1.5px solid #b3f0e0;
-      border-radius: 12px;
-      font-size: 1em;
-      margin-top: 2px;
-      background: #f7fafc;
-      transition: border 0.2s;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      font-size: 15px;
+      font-family: var(--font-body);
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
     }
+    .upload-form-group textarea { resize: vertical; min-height: 84px; }
+    .upload-form-group input:hover,
+    .upload-form-group textarea:hover,
+    .upload-form-group select:hover { border-color: #b9c6bf; }
     .upload-form-group input:focus,
     .upload-form-group textarea:focus,
     .upload-form-group select:focus {
-      border: 1.5px solid #40E0D0;
+      border-color: var(--emerald-500);
       outline: none;
+      box-shadow: var(--ring);
     }
-    .upload-btn {
-      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
-      color: white;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 0;
-      font-size: 1.13em;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 10px;
-      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
-      transition: background 0.2s, transform 0.2s;
-      letter-spacing: 0.5px;
-    }
-    .upload-btn:hover {
-      background: linear-gradient(90deg, #178a5c 60%, #40E0D0 100%);
-      transform: scale(1.04);
-    }
-    .upload-preview {
-      width: 100%;
+
+    .upload-form-group input[type="file"] { display: none; }
+    .upload-preview { display: flex; flex-direction: column; align-items: stretch; }
+    .custom-file-label {
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 10px;
-    }
-    .upload-preview img {
-      max-width: 180px;
-      max-height: 180px;
-      border-radius: 16px;
-      margin-bottom: 8px;
-      box-shadow: 0 2px 8px rgba(44,62,80,0.10);
-      object-fit: cover;
-    }
-    .upload-tips {
-      background: #f7d1dc;
-      border-radius: 18px;
-      padding: 40px 60px;
-      max-width: 1000px;
-      color: #035f17;
-      font-size: 1.08em;
-      box-shadow: 0 2px 10px rgba(44,62,80,0.08);
-      margin: 0 auto;
-      margin-top: 18px;
-    }
-    .upload-tips h4 {
-      margin-top: 0;
-      color: #d32f2f;
-      font-size: 1.13em;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 900px) {
-      .upload-section {
-        flex-direction: column;
-        gap: 18px;
-        align-items: stretch;
-      }
-      .upload-card, .upload-tips {
-        max-width: 98vw;
-        margin: 0 auto;
-      }
-    }
-
-    /* Tambahan: lebar form, font modern, custom file input */
-    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
-    body, .upload-card, .upload-form-group input, .upload-form-group textarea, .upload-form-group select, .upload-btn {
-      font-family: 'Quicksand', 'Poppins', Arial, sans-serif !important;
-    }
-    .upload-card {
-      max-width: 600px;
-      padding: 48px 48px 38px 48px;
-    }
-    .upload-form-group input[type="file"] {
-      display: none;
-    }
-    .custom-file-label {
-      display: inline-block;
-      background: linear-gradient(90deg, #40E0D0 60%, #2e7d32 100%);
-      color: #fff;
-      padding: 12px 28px;
-      border-radius: 12px;
+      justify-content: center;
+      gap: 6px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--r-lg);
+      background: var(--surface-2);
+      color: var(--text-2);
+      padding: 26px 16px;
+      font-size: 14px;
       font-weight: 600;
-      font-size: 1.08em;
       cursor: pointer;
-      margin-top: 6px;
-      margin-bottom: 8px;
-      transition: background 0.2s, transform 0.2s;
-      box-shadow: 0 2px 8px rgba(44,62,80,0.10);
+      text-align: center;
+      transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+    .custom-file-label::before {
+      content: "add_photo_alternate";
+      font-family: 'Material Icons';
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--emerald-600);
     }
     .custom-file-label:hover {
-      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
-      transform: scale(1.04);
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
     }
     #fileName {
       display: block;
-      margin-top: 6px;
-      color: #178a5c;
-      font-size: 0.98em;
-      font-style: italic;
+      margin-top: 8px;
+      color: var(--text-3);
+      font-size: 13px;
+      text-align: center;
       word-break: break-all;
     }
+    #previewImg {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: var(--r-md);
+      margin: 12px auto 0;
+      box-shadow: var(--shadow-sm);
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
 
-    /* Notifikasi upload sukses sebagai modal box */
+    .upload-btn {
+      background: var(--emerald-600);
+      color: #fff;
+      border: none;
+      border-radius: var(--r-md);
+      padding: 14px 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      font-family: var(--font-body);
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+      box-shadow: var(--shadow-xs), inset 0 1px 0 rgba(255,255,255,0.12);
+      transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+    }
+    .upload-btn:hover { background: var(--emerald-700); box-shadow: var(--shadow-sm); }
+    .upload-btn:active { transform: translateY(1px); }
+
     #successModalBox {
       display: none;
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.25);
+      inset: 0;
+      background: rgba(23, 33, 27, 0.4);
+      backdrop-filter: blur(4px);
       z-index: 3000;
       align-items: center;
       justify-content: center;
+      padding: 16px;
     }
-    #successModalBox.active {
-      display: flex;
-    }
+    #successModalBox.active { display: flex; animation: fadeIn 0.25s var(--ease); }
+
     .success-modal-content {
-      background: #fff;
-      border-radius: 22px;
-      box-shadow: 0 8px 32px rgba(44,62,80,0.18);
-      padding: 48px 38px 32px 38px;
-      max-width: 420px;
-      width: 90vw;
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 40px 36px 32px;
+      max-width: 440px;
+      width: 100%;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      animation: fadeIn 0.3s;
+      animation: pop-in 0.35s var(--ease);
+    }
+    .success-modal-content::before {
+      content: "check_circle";
+      font-family: 'Material Icons';
+      font-size: 52px;
+      color: var(--emerald-500);
+      margin-bottom: 12px;
     }
     .success-modal-content h2 {
-      color: #2e7d32;
-      margin-bottom: 18px;
+      color: var(--text);
+      font-size: 21px;
+      margin: 0 0 12px;
     }
     .success-modal-content p {
-      font-size: 1.13em;
-      margin-bottom: 28px;
+      font-size: 14.5px;
+      margin: 0 0 26px;
+      line-height: 1.6;
     }
     .success-modal-content .success-actions {
       display: flex;
-      gap: 18px;
+      gap: 12px;
       justify-content: center;
+      width: 100%;
     }
     .success-modal-content button {
-      background: linear-gradient(90deg, #2e7d32 60%, #40E0D0 100%);
-      color: white;
+      flex: 1;
       border: none;
-      border-radius: 10px;
-      padding: 12px 32px;
-      font-size: 1.1em;
+      border-radius: var(--r-md);
+      padding: 12px 18px;
+      font-size: 14.5px;
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.2s, transform 0.2s;
+      font-family: var(--font-body);
+      transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
     }
-    .success-modal-content button:hover {
-      background: linear-gradient(90deg, #178a5c 60%, #40E0D0 100%);
-      transform: scale(1.04);
+    #successBackHomeBtn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    #successBackHomeBtn:hover { background: var(--surface-2); }
+    #successNextBtn {
+      background: var(--emerald-600);
+      color: #fff;
+    }
+    #successNextBtn:hover { background: var(--emerald-700); }
+
+    @media (max-width: 980px) {
+      .upload-layout { grid-template-columns: 1fr; }
+      .upload-tips { position: static; order: -1; }
+    }
+    @media (max-width: 700px) {
+      .main-content { padding: 28px 16px 32px 86px; }
+      .upload-card { padding: 26px 20px; }
     }
   </style>
 </head>
-<body>
+<body class="app">
   <nav class="sidebar" id="sidebar">
     <div class="logo-container">
-      <div class="hamburger" id="hamburger">
+      <div class="hamburger" id="hamburger" role="button" aria-label="Toggle menu" tabindex="0">
         <span></span>
         <span></span>
         <span></span>
       </div>
+      <span class="logo-text menu-text">Trash to Treasure</span>
     </div>
     <a href="home.html" class="menu-item active">
       <i class="material-icons">home</i>
@@ -634,7 +309,7 @@
   </nav>
   <div class="profile-overlay" id="profileOverlay" style="display:none;"></div>
   <div class="profile-box" id="profileBox">
-    <button id="closeProfileBtn" style="position:absolute;left:16px;top:16px;background:none;border:none;cursor:pointer;font-size:1.7em;color:#2e7d32;z-index:2;">
+    <button id="closeProfileBtn" aria-label="Close profile">
       <span class="material-icons">arrow_back</span>
     </button>
     <div class="profile-avatar">
@@ -643,7 +318,7 @@
     <h3 id="userName">Loading...</h3>
     <p id="userUid" class="uid"></p>
     <div class="point-section">
-      <div class="point-title">Your Point</div>
+      <div class="point-title">Your Points</div>
       <div class="point-bar-outer">
         <div class="point-bar-inner" id="pointBar" style="height:0%"></div>
       </div>
@@ -651,60 +326,65 @@
     </div>
   </div>
   <div class="main-content">
-    <div class="welcome-text" id="welcomeText">Ready to preserve the Earth, let's upload your trash here!!</div>
-    <div class="upload-tips" style="margin-bottom:32px; margin-top:0;">
-      <h4>Tips for a Successful Upload</h4>
-      <ul style="padding-left:18px;margin:0;">
-        <li>Use a clear and bright photo of your item</li>
-        <li>Write a short, informative description</li>
-        <li>Fill in the correct location and category</li>
-        <li>Make sure your item is clean and ready to be recycled</li>
-      </ul>
-    </div>
-    <div class="upload-section">
-      <div class="upload-card">
-        <span class="material-icons upload-icon">cloud_upload</span>
-        <div class="upload-title">Upload Your Item</div>
-        <form id="uploadForm">
-          <div class="upload-form-group">
-            <label>Item Name</label>
-            <input type="text" id="itemName" placeholder="e.g. Recycled Lamp" required />
-          </div>
-          <div class="upload-form-group">
-            <label>Description</label>
-            <textarea id="itemDescription" rows="3" placeholder="Describe your item..." required></textarea>
-          </div>
-          <div class="upload-form-group">
-            <label>Location</label>
-            <input type="text" id="itemLocation" placeholder="e.g. Jakarta" required />
-          </div>
-          <div class="upload-form-group">
-            <label>Category</label>
-            <select id="itemCategory" required>
-              <option value="Plastic">Plastic</option>
-              <option value="Metal">Metal</option>
-              <option value="Electronics">Electronics</option>
-              <option value="Others">Others</option>
-            </select>
-          </div>
-          <div class="upload-form-group upload-preview">
-            <label>Upload Photo</label>
-            <label for="itemPhoto" class="custom-file-label">Choose File</label>
-            <input type="file" id="itemPhoto" accept="image/*" required />
-            <span id="fileName">No file chosen</span>
-            <img id="previewImg" src="" style="display:none;" alt="Preview" />
-          </div>
-          <button type="submit" class="upload-btn">Upload</button>
-        </form>
+    <div class="welcome-text" id="welcomeText">Ready to preserve the Earth? Upload your item here.</div>
+    <div class="upload-layout">
+      <div class="upload-section">
+        <div class="upload-card">
+          <span class="material-icons upload-icon">cloud_upload</span>
+          <div class="upload-title">Upload Your Item</div>
+          <div class="upload-subtitle">Fill in the details below — you'll earn a point for every item you contribute.</div>
+          <form id="uploadForm">
+            <div class="upload-form-group">
+              <label for="itemName">Item name</label>
+              <input type="text" id="itemName" placeholder="e.g. Recycled Lamp" required />
+            </div>
+            <div class="upload-form-group">
+              <label for="itemDescription">Description</label>
+              <textarea id="itemDescription" rows="3" placeholder="Describe your item..." required></textarea>
+            </div>
+            <div class="upload-form-group">
+              <label for="itemLocation">Location</label>
+              <input type="text" id="itemLocation" placeholder="e.g. Jakarta" required />
+            </div>
+            <div class="upload-form-group">
+              <label for="itemCategory">Category</label>
+              <select id="itemCategory" required>
+                <option value="Plastic">Plastic</option>
+                <option value="Metal">Metal</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+            <div class="upload-form-group upload-preview">
+              <label>Photo</label>
+              <label for="itemPhoto" class="custom-file-label">Click to choose a photo</label>
+              <input type="file" id="itemPhoto" accept="image/*" required />
+              <span id="fileName">No file chosen</span>
+              <img id="previewImg" src="" style="display:none;" alt="Preview" />
+            </div>
+            <button type="submit" class="upload-btn">Upload item</button>
+          </form>
+        </div>
       </div>
+
+      <aside class="upload-tips">
+        <h4><span class="material-icons" style="font-size:18px;">lightbulb</span> Tips for a successful upload</h4>
+        <ul>
+          <li>Use a clear and bright photo of your item</li>
+          <li>Write a short, informative description</li>
+          <li>Fill in the correct location and category</li>
+          <li>Make sure your item is clean and ready to be recycled</li>
+        </ul>
+      </aside>
     </div>
+
     <div id="successModalBox">
       <div class="success-modal-content">
-        <h2>Your upload is success!</h2>
-        <p>Thank you for contributing to a greener environment🌱<br>You have helped the movement <b>Go Green</b> and make the Earth a better place!<br>Next, do you want to monitor what process the item you sent is currently in?</p>
+        <h2>Your upload was successful!</h2>
+        <p>Thank you for contributing to a greener environment 🌱<br>You have helped the movement <b>Go Green</b> and made the Earth a better place!<br>Next, do you want to monitor what process your item is currently in?</p>
         <div class="success-actions">
-          <button id="successBackHomeBtn">No, Back to Home</button>
-          <button id="successNextBtn">Yes</button>
+          <button id="successBackHomeBtn">No, back to Home</button>
+          <button id="successNextBtn">Yes, track it</button>
         </div>
       </div>
     </div>
@@ -713,8 +393,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = 'https://sozwcwzaoirviqcyolvr.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvendjd3phb2lydmlxY3lvbHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkxNDc3ODUsImV4cCI6MjA3NDcyMzc4NX0.bO2aqD92O1Co530SUuGUj3pKF9JHlss_-W4g7K0or7A';
+    const SUPABASE_URL = 'https://plflziwaxxstcbmcxgib.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_9iLpmFtpQbeKMAaTdUQhUw_NRxiyvkr';
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const sidebar = document.getElementById('sidebar');
@@ -752,7 +432,6 @@
       });
       observer.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
 
-      // Tambahkan event listener tombol sukses modal
       const successBackHomeBtn = document.getElementById("successBackHomeBtn");
       const successNextBtn = document.getElementById("successNextBtn");
       if (successBackHomeBtn) {
@@ -780,7 +459,6 @@
         document.getElementById("userName").innerText = user.user_metadata?.name || "User";
         document.getElementById("userUid").innerText = `User ID: ${user.id.slice(-6)}`;
 
-        // Ambil point user dari tabel users
         const { data: userProfile, error: userProfileError } = await client
           .from('users')
           .select('points')
@@ -813,7 +491,6 @@
         return;
       }
 
-      // Ambil user id dari Supabase Auth
       const { data: userData, error: userError } = await client.auth.getUser();
       if (userError || !userData.user) {
         showNotification("User belum login.", true);
@@ -822,7 +499,8 @@
       const userId = userData.user.id;
 
       try {
-        // Upload file ke Supabase Storage
+        console.log("User ID:", userId);
+        console.log("Photo:", itemPhoto);
         const filePath = `${userId}/${Date.now()}_${itemPhoto.name}`;
         const { data: uploadData, error: uploadError } = await client.storage
           .from('uploads')
@@ -833,12 +511,10 @@
           return;
         }
 
-        // Dapatkan public URL file
         const { data: publicUrlData } = client.storage
           .from('uploads')
           .getPublicUrl(filePath);
 
-        // Insert data ke tabel items
         const { error: insertError } = await client
           .from('items')
           .insert([{
@@ -853,11 +529,17 @@
           }]);
 
         if (insertError) {
+            console.error(insertError);
+            showNotification("Gagal menyimpan data item.", true);
+            return;
+        }
+
+        if (insertError) {
+          alert(JSON.stringify(insertError, null, 2));
           showNotification("Gagal menyimpan data item.", true);
           return;
         }
 
-        // Update point user (+1 point untuk setiap upload)
         let { data: currentUser, error: userError } = await client
           .from('users')
           .select('points')
@@ -865,7 +547,6 @@
           .single();
 
         if (userError || !currentUser) {
-          // Jika user belum ada, insert user baru dengan point 1 dan isi semua kolom wajib
           const { data: userData } = await client.auth.getUser();
           const { error: insertUserError } = await client
             .from('users')
@@ -881,7 +562,6 @@
             return;
           }
         } else {
-          // Jika user sudah ada, update point
           const newPoints = currentUser.points + 1;
           const { error: updateError } = await client
             .from('users')
@@ -893,7 +573,6 @@
           }
         }
 
-        // Update tampilan point
         await showUserProfile();
         
         showSuccessModalBox();
@@ -912,7 +591,6 @@
       }
     });
 
-    // Tambahkan JS preview gambar & file name
     const itemPhotoInput = document.getElementById('itemPhoto');
     const previewImg = document.getElementById('previewImg');
     const fileName = document.getElementById('fileName');
@@ -933,7 +611,6 @@
       }
     });
 
-    // Tampilkan modal box sukses, sembunyikan form dan tips
     function showSuccessModalBox() {
       document.getElementById("successModalBox").classList.add("active");
       document.getElementById("formContainer")?.classList.add("hidden");
